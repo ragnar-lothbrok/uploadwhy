@@ -1,7 +1,7 @@
 export default `
-:host{display:block;color:var(--filemend-ink,#1d2433);font:inherit;line-height:1.5;
---ink:var(--filemend-ink,#1d2433);--soft:var(--filemend-soft,#596275);--line:var(--filemend-line,#d5d9e2);--bg:var(--filemend-bg,#fff);
---accent:var(--filemend-accent,#2f4bc7);--on-accent:var(--filemend-on-accent,#fff);--bad:var(--filemend-bad,#b3261e);--good:var(--filemend-good,#1b6e4b);--tint:var(--filemend-tint,#f3f5fa)}
+:host{display:block;color:var(--uploadwhy-ink,#1d2433);font:inherit;line-height:1.5;
+--ink:var(--uploadwhy-ink,#1d2433);--soft:var(--uploadwhy-soft,#596275);--line:var(--uploadwhy-line,#d5d9e2);--bg:var(--uploadwhy-bg,#fff);
+--accent:var(--uploadwhy-accent,#2f4bc7);--on-accent:var(--uploadwhy-on-accent,#fff);--bad:var(--uploadwhy-bad,#b3261e);--good:var(--uploadwhy-good,#1b6e4b);--tint:var(--uploadwhy-tint,#f3f5fa)}
 :host([hidden]){display:none}
 *{box-sizing:border-box}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}

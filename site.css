@@ -2,7 +2,7 @@
 @media (prefers-color-scheme:dark){:root{--ink:#e8ebf4;--soft:#a6afc3;--line:#39425a;--bg:#1a2032;--page:#121726;--accent:#a3b4ff;--on-accent:#121726;--bad:#ff9d94;--good:#7fd6ae;--tint:#232b41}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font:17px/1.55 "Avenir Next",Avenir,"Segoe UI",Roboto,sans-serif;
---filemend-ink:var(--ink);--filemend-soft:var(--soft);--filemend-line:var(--line);--filemend-bg:var(--bg);--filemend-accent:var(--accent);--filemend-on-accent:var(--on-accent);--filemend-bad:var(--bad);--filemend-good:var(--good);--filemend-tint:var(--tint)}
+--uploadwhy-ink:var(--ink);--uploadwhy-soft:var(--soft);--uploadwhy-line:var(--line);--uploadwhy-bg:var(--bg);--uploadwhy-accent:var(--accent);--uploadwhy-on-accent:var(--on-accent);--uploadwhy-bad:var(--bad);--uploadwhy-good:var(--good);--uploadwhy-tint:var(--tint)}
 header,main,footer{max-width:46rem;margin:0 auto;padding:0 1rem}
 header{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-top:.8rem;padding-bottom:.8rem}
 .brand{font-weight:700;border-bottom:2px dashed var(--accent)}

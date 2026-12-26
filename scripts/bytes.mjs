@@ -93,7 +93,7 @@ export function pdf(text, password) {
   let content = Buffer.from(`BT /F1 24 Tf 60 700 Td (${text}) Tj ET`);
   let extra = '';
   if (password) {
-    const id = md5(Buffer.from('filemend sample'));
+    const id = md5(Buffer.from('uploadwhy sample'));
     const pass = Buffer.concat([Buffer.from(password), PAD]).subarray(0, 32);
     const O = rc4(md5(pass).subarray(0, 5), pass);
     const P = Buffer.alloc(4); P.writeInt32LE(-4);

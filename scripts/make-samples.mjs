@@ -59,7 +59,7 @@ save('cut-off.jpg', upright.subarray(0, Math.floor(upright.length * 0.6)));
 await browser.close();
 
 if (process.platform === 'darwin') {
-  const tmp = mkdtempSync(join(tmpdir(), 'filemend-'));
+  const tmp = mkdtempSync(join(tmpdir(), 'uploadwhy-'));
   writeFileSync(join(tmp, 'a.jpg'), upright);
   execFileSync('sips', ['-s', 'format', 'heic', join(tmp, 'a.jpg'), '--out', join(dir, 'iphone-photo.jpg')], { stdio: 'ignore' });
   rmSync(tmp, { recursive: true });

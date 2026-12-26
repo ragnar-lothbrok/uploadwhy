@@ -10,18 +10,18 @@ const attached = new WeakMap();
 /**
  * Watches a file input. When a chosen file breaks the rules, a panel appears under the input.
  * Events on the input (all bubble):
- *   filemend:checked  detail { file, diagnosis }
- *   filemend:fixed    detail { file, original, changes, diagnosis }
+ *   uploadwhy:checked  detail { file, diagnosis }
+ *   uploadwhy:fixed    detail { file, original, changes, diagnosis }
  * options.replace (default true): also put the fixed file into the input and fire "change".
  * options.showWhenOk (default false): show the panel for good files too.
  */
 export function attach(input, rulesInput, { replace = true, showWhenOk = false } = {}) {
-  if (!(input instanceof HTMLInputElement) || input.type !== 'file') throw new Error('Filemend.attach needs an <input type="file">.');
+  if (!(input instanceof HTMLInputElement) || input.type !== 'file') throw new Error('Uploadwhy.attach needs an <input type="file">.');
   attached.get(input)?.detach();
   const rules = rulesInput || {};
   normalizeRules(rules); // Fail early, with a clear message, if the rules are wrong.
   const area = document.createElement('div');
-  area.className = 'filemend';
+  area.className = 'uploadwhy';
   input.after(area);
   let ours = false;
   let turn = 0;
@@ -47,7 +47,7 @@ export function attach(input, rulesInput, { replace = true, showWhenOk = false }
             // Reading back gives the File object the input now holds.
             current = [...input.files].find((f) => f.name === r.file.name && f.size === r.file.size) || r.file;
           }
-          send('filemend:fixed', { file: r.file, original: r.original, changes: r.changes, diagnosis: r.diagnosis });
+          send('uploadwhy:fixed', { file: r.file, original: r.original, changes: r.changes, diagnosis: r.diagnosis });
           if (replace) {
             ours = true;
             input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -60,7 +60,7 @@ export function attach(input, rulesInput, { replace = true, showWhenOk = false }
       const d = await panel.check(file);
       if (mine !== turn) return;
       host.hidden = !!d && !d.problems.length && !showWhenOk;
-      if (d) send('filemend:checked', { file, diagnosis: d });
+      if (d) send('uploadwhy:checked', { file, diagnosis: d });
     }
   };
   input.addEventListener('change', onchange);
@@ -77,14 +77,14 @@ export function attach(input, rulesInput, { replace = true, showWhenOk = false }
   return handle;
 }
 
-/** Attaches to every <input type="file" data-filemend='{...rules}'>. */
+/** Attaches to every <input type="file" data-uploadwhy='{...rules}'>. */
 export function attachAll(root = document) {
-  for (const input of root.querySelectorAll('input[type=file][data-filemend]')) {
+  for (const input of root.querySelectorAll('input[type=file][data-uploadwhy]')) {
     if (attached.has(input)) continue;
     try {
-      attach(input, JSON.parse(input.dataset.filemend || '{}'));
+      attach(input, JSON.parse(input.dataset.uploadwhy || '{}'));
     } catch (e) {
-      console.error('filemend: could not read data-filemend.', e.message);
+      console.error('uploadwhy: could not read data-uploadwhy.', e.message);
     }
   }
 }

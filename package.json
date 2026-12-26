@@ -1,5 +1,5 @@
 {
-  "name": "filemend",
+  "name": "uploadwhy",
   "version": "0.1.0",
   "description": "Tells people why their file upload was rejected and fixes it in the browser.",
   "license": "MIT",
@@ -8,7 +8,7 @@
   "main": "src/index.js",
   "exports": {
     ".": "./src/index.js",
-    "./widget": "./dist/filemend.js"
+    "./widget": "./dist/uploadwhy.js"
   },
   "files": [
     "src",
@@ -18,14 +18,14 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ragnar-lothbrok/filemend.git"
+    "url": "git+https://github.com/ragnar-lothbrok/uploadwhy.git"
   },
-  "homepage": "https://ragnar-lothbrok.github.io/filemend/",
+  "homepage": "https://ragnar-lothbrok.github.io/uploadwhy/",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "build": "esbuild src/index.js --bundle --minify --format=iife --global-name=Filemend --target=es2022 --outfile=dist/filemend.js",
+    "build": "esbuild src/index.js --bundle --minify --format=iife --global-name=Uploadwhy --target=es2022 --outfile=dist/uploadwhy.js",
     "samples": "node scripts/make-samples.mjs",
     "start": "node scripts/serve.mjs",
     "test": "node --test --test-concurrency=3 --test-timeout=60000 \"test/*.test.mjs\""

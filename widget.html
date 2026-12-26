@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
-<title>filemend for your site</title>
+<title>uploadwhy for your site</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="site.css">
-<script src="dist/filemend.js" defer></script>
+<script src="dist/uploadwhy.js" defer></script>
 <script src="widget-demo.js" defer></script>
 </head>
 <body>
 <header>
-  <a class="brand" href="./">filemend</a>
-  <nav aria-label="Site"><a href="./">Check a file</a> <a href="https://github.com/ragnar-lothbrok/filemend">GitHub</a></nav>
+  <a class="brand" href="./">uploadwhy</a>
+  <nav aria-label="Site"><a href="./">Check a file</a> <a href="https://github.com/ragnar-lothbrok/uploadwhy">GitHub</a></nav>
 </header>
 <main>
   <h1>Add it to your upload form</h1>
@@ -22,7 +22,7 @@
     <h2 id="demo">Try it</h2>
     <form id="form">
       <label for="photo">Profile photo (JPG, up to 100 KB, 200 to 600 pixels wide)</label>
-      <input id="photo" name="photo" type="file" data-filemend='{"types":["jpg"],"maxKB":100,"image":{"minWidth":200,"maxWidth":600}}'>
+      <input id="photo" name="photo" type="file" data-uploadwhy='{"types":["jpg"],"maxKB":100,"image":{"minWidth":200,"maxWidth":600}}'>
       <p><button type="button" class="plain" id="sample">Put a sample photo in the form</button></p>
     </form>
     <h2>What your page receives</h2>
@@ -30,18 +30,18 @@
   </section>
   <section aria-labelledby="code">
     <h2 id="code">The code</h2>
-    <pre tabindex="0"><code>&lt;script src="filemend.js" defer&gt;&lt;/script&gt;
+    <pre tabindex="0"><code>&lt;script src="uploadwhy.js" defer&gt;&lt;/script&gt;
 
 &lt;input type="file" id="photo"
-  data-filemend='{"types":["jpg"],"maxKB":100}'&gt;
+  data-uploadwhy='{"types":["jpg"],"maxKB":100}'&gt;
 
 &lt;script&gt;
   document.getElementById('photo')
-    .addEventListener('filemend:fixed', (e) =&gt; {
+    .addEventListener('uploadwhy:fixed', (e) =&gt; {
       console.log(e.detail.file, e.detail.changes);
     });
 &lt;/script&gt;</code></pre>
-    <p>Host <a href="dist/filemend.js" download>filemend.js</a> yourself. The <a href="https://github.com/ragnar-lothbrok/filemend#readme">README</a> lists every rule and event. Keep your server checks: this helps people, it does not protect your server.</p>
+    <p>Host <a href="dist/uploadwhy.js" download>uploadwhy.js</a> yourself. The <a href="https://github.com/ragnar-lothbrok/uploadwhy#readme">README</a> lists every rule and event. Keep your server checks: this helps people, it does not protect your server.</p>
   </section>
 </main>
 </body>

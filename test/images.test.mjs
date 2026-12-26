@@ -6,10 +6,10 @@ import { png } from '../scripts/bytes.mjs';
 /** Fixes a file with the bundled script and reports what came out. */
 const fix = (page, bytes, name, rules, options = {}) => page.evaluate(async ([bytes, name, rules, options]) => {
   const file = new File([new Uint8Array(bytes)], name);
-  const d = await Filemend.inspect(file, rules);
+  const d = await Uploadwhy.inspect(file, rules);
   if (!d.canFix) return { canFix: false, codes: d.problems.map((p) => p.code) };
   try {
-    const r = await Filemend.fixFile(file, d, options);
+    const r = await Uploadwhy.fixFile(file, d, options);
     const same = new Uint8Array(await file.arrayBuffer()).every((v, i) => v === bytes[i]);
     const out = { canFix: true, name: r.file.name, mime: r.file.type, size: r.file.size, info: r.diagnosis.info, left: r.diagnosis.problems.map((p) => p.code), changes: r.changes, notes: r.notes, same };
     if (r.diagnosis.info.width) {

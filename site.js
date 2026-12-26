@@ -1,4 +1,4 @@
-/* global Filemend */
+/* global Uploadwhy */
 const $ = (id) => document.getElementById(id);
 const PRESETS = {
   photo: ['Passport style photo', { types: ['jpg'], minKB: 20, maxKB: 100, image: { width: 413, height: 531 } }],
@@ -26,7 +26,7 @@ const SAMPLES = [
 const TYPE_CHOICES = ['jpg', 'png', 'webp', 'heic', 'pdf', 'csv', 'xlsx', 'docx', 'txt'];
 const IMAGES = ['jpg', 'png', 'webp', 'heic'];
 const form = $('rules');
-const panel = new Filemend.Panel($('panel'));
+const panel = new Uploadwhy.Panel($('panel'));
 let current = null;
 
 for (const [key, [label]] of Object.entries(PRESETS)) $('preset').add(new Option(label, key));
@@ -38,7 +38,7 @@ for (const t of TYPE_CHOICES) {
 }
 
 function fill(input) {
-  const r = Filemend.normalizeRules(input);
+  const r = Uploadwhy.normalizeRules(input);
   for (const box of form.querySelectorAll('[name=types]')) box.checked = r.types.includes(box.value);
   for (const k of ['minKB', 'maxKB']) form.elements[k].value = r[k] ?? '';
   for (const k of ['minWidth', 'maxWidth', 'minHeight', 'maxHeight']) form.elements[k].value = r.image[k] ?? '';
@@ -62,7 +62,7 @@ function read() {
 }
 
 function describe(rules) {
-  const r = Filemend.normalizeRules(rules);
+  const r = Uploadwhy.normalizeRules(rules);
   const parts = [r.types.length ? `${r.types.map((t) => t.toUpperCase()).join(' or ')} files` : 'Any type of file'];
   const span = (a, b, unit) => (a && a === b ? `exactly ${a} ${unit}` : a && b ? `${a} to ${b} ${unit}` : a ? `at least ${a} ${unit}` : `up to ${b} ${unit}`);
   if (r.minKB || r.maxKB) parts.push(span(r.minKB, r.maxKB, 'KB'));
