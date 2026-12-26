@@ -44,7 +44,7 @@ You can send people to the page with your rules filled in. Set the rules there a
 
 ## Add it to an upload form
 
-Copy [`dist/filemend.js`](dist/filemend.js) (about 41 KB, 15 KB gzipped, no dependencies) to your site:
+Copy [`dist/filemend.js`](dist/filemend.js) (about 42 KB, 17 KB gzipped, no dependencies) to your site:
 
 ```html
 <script src="/js/filemend.js" defer></script>
