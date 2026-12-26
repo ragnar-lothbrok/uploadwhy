@@ -2,7 +2,7 @@ import { Panel } from './panel.js';
 import { normalizeRules } from './rules.js';
 
 export { diagnose } from './diagnose.js';
-export { fixCsv, fixFile, inspect } from './fix.js';
+export { fixFile, inspect } from './fix.js';
 export { normalizeRules, Panel };
 
 const attached = new WeakMap();
@@ -84,7 +84,7 @@ export function attachAll(root = document) {
     try {
       attach(input, JSON.parse(input.dataset.uploadwhy || '{}'));
     } catch (e) {
-      console.error('uploadwhy: could not read data-uploadwhy.', e.message);
+      console.error(`uploadwhy: this file input is not being checked, because its data-uploadwhy rules have a mistake. ${e.message}`, input);
     }
   }
 }

@@ -44,7 +44,7 @@ You can send people to the page with your rules filled in. Set the rules there a
 
 ## Add it to an upload form
 
-Copy [`dist/uploadwhy.js`](dist/uploadwhy.js) (about 42 KB, 17 KB gzipped, no dependencies) to your site:
+Copy [`dist/uploadwhy.js`](dist/uploadwhy.js) (about 43 KB, 17 KB gzipped, no dependencies) to your site:
 
 ```html
 <script src="/js/uploadwhy.js" defer></script>
@@ -79,7 +79,7 @@ After `uploadwhy:fixed` the input also fires `input` and `change`, so existing c
 | `replace` | `true` | Put the fixed file into the input. With `false` you only get the event |
 | `showWhenOk` | `false` | Show the panel for files that pass as well |
 
-`Uploadwhy.inspect(file, rules)` and `Uploadwhy.fixFile(file, diagnosis)` do the same work without any interface.
+To do the same work without the panel, see [Using it from code](#using-it-from-code).
 
 The panel uses a shadow root, so your styles do not affect it. Set `--uploadwhy-accent`, `--uploadwhy-ink`, `--uploadwhy-bg`, `--uploadwhy-line`, `--uploadwhy-soft`, `--uploadwhy-tint`, `--uploadwhy-good`, `--uploadwhy-bad` or `--uploadwhy-on-accent` to match your colours. With a Content Security Policy, allow `blob:` in `img-src` for the previews.
 
@@ -93,13 +93,123 @@ Every rule is optional.
 | --- | --- | --- |
 | `types` | `["jpg", "pdf"]` | `jpg`, `png`, `webp`, `gif`, `bmp`, `tiff`, `heic`, `avif`, `svg`, `pdf`, `csv`, `txt`, `json`, `html`, `xlsx`, `xls`, `docx`, `doc`, `pptx`, `ppt`, `zip`, `mp4` |
 | `minKB`, `maxKB` | `20`, `100` | 1 KB is 1024 bytes. Images are kept under 1000 bytes per KB where possible, because some sites count that way |
-| `image.width`, `image.height` | `413`, `531` | Exact pixels |
+| `image.width`, `image.height` | `413`, `531` | Exact pixels. These win over a range for the same side |
 | `image.minWidth`, `maxWidth`, `minHeight`, `maxHeight` | `200`, `600` | A range in pixels |
 | `csv.columns` | `["name", "email"]` | Must match exactly. Order does not matter and extra columns are fine |
 | `csv.delimiter` | `"comma"` | `comma`, `semicolon`, `tab` or `pipe`. Any separator is accepted if left out |
 | `csv.encoding` | `"utf-8"` | `"utf-8"` (default), `"utf-8-bom"`, or `null` for any |
 
-A mistake in the rules, such as an unknown name, throws an error that says what to change.
+A mistake in the rules, such as a misspelt name or a minimum above the maximum, is an error that says what to change. Where you see it depends on how you add the rules:
+
+- `Uploadwhy.attach` and the other functions throw it.
+- With `data-uploadwhy`, it appears only in the browser console, and that input is not checked. Nothing is shown to visitors, so open the console once after you change the rules.
+- On the page, it is shown above the file picker.
+
+## Using it from code
+
+The script adds one global, `Uploadwhy`. In a bundler or in Node, import the same names from `src/index.js`.
+
+```js
+const diagnosis = await Uploadwhy.inspect(file, { types: ['jpg'], maxKB: 100 });
+if (!diagnosis.ok && diagnosis.canFix) {
+  const result = await Uploadwhy.fixFile(file, diagnosis, { mode: 'crop' });
+  console.log(result.file, result.changes);
+}
+```
+
+### Functions
+
+| Name | What it does |
+| --- | --- |
+| `attach(input, rules, options)` | Watches a file input, as described above. Returns `{ detach() }`. Attaching again replaces the earlier rules |
+| `attachAll(root)` | Attaches to every `input[data-uploadwhy]` inside `root`, or the whole page. It runs once by itself when the page loads. Call it again after you add inputs later |
+| `inspect(file, rules, options)` | Reads a `File` and resolves to a diagnosis. Also tests whether this browser can open the image |
+| `fixFile(file, diagnosis, options)` | Resolves to a fixed copy. Needs the diagnosis from `inspect`. Rejects with an `Error` when there is nothing to fix or the limits cannot be met. The message can be shown to people |
+| `diagnose(bytes, name, rules, options)` | The same checks on a `Uint8Array`, returned at once. The only check that works in Node. It cannot tell whether a browser can open the image |
+| `normalizeRules(rules)` | Checks rules and returns them with every default filled in, or throws. Useful for testing your rules |
+| `Panel` | The panel used by the page and the widget. It is exported for the page in this repo and may change, so use `attach` instead |
+
+| Option | Used by | Meaning |
+| --- | --- | --- |
+| `encoding` | `inspect`, `diagnose`, `fixFile` | Read the CSV in this encoding instead of guessing, for example `"windows-1251"`. Give the same value to `inspect` and `fixFile` |
+| `delimiter` | `inspect`, `diagnose`, `fixFile` | Read the CSV with this separator instead of guessing: `","`, `";"`, `"\t"` or `"\|"`. Give the same value to both |
+| `mode` | `fixFile` | When the picture has a different shape from the rules: `"pad"` (default) adds a white border, `"crop"` trims the edges |
+
+### The diagnosis
+
+| Field | Meaning |
+| --- | --- |
+| `ok` | `true` when there are no errors. Warnings do not count |
+| `canFix` | `true` when at least one problem can be fixed. Others may remain |
+| `problems` | A list of problems, empty for a good file |
+| `info` | What the file is |
+| `rules` | Your rules with the defaults filled in |
+| `decodable` | From `inspect` only: whether the browser could open the image. `undefined` for other files |
+
+Each entry in `problems` has:
+
+| Field | Meaning |
+| --- | --- |
+| `code` | One of the codes below |
+| `level` | `"error"` or `"warning"` |
+| `title`, `detail` | Plain English text for the person |
+| `fix` | What fixing it will do, or `null` if it cannot be fixed here |
+| `advice` | What to do instead, or `null` |
+
+`info` has `type` (one of the names in the `types` rule, or `"unknown"`), `label`, `name`, `size` in bytes, `width`, `height`, `orientation` (the EXIF value, 1 when upright) and `animated`. Width and height are as people see the picture, after rotation, and are `undefined` when not known.
+
+For a CSV, `info.csv` has:
+
+| Field | Meaning |
+| --- | --- |
+| `encoding`, `delimiter` | What was used to read it. `delimiter` is `null` for a single column |
+| `sure` | `false` when the encoding is a guess |
+| `doubtful` | `true` when the text has characters that suggest the wrong encoding |
+| `header`, `rowCount` | Column names, and the number of rows under them |
+| `preview` | The first six rows, including the headings |
+| `fragile` | Values a spreadsheet may change: `leadingZeros`, `longNumbers`, `dates` and `shortened`, each with `count`, `example` and `line` |
+| `uneven` | Only when rows are uneven: up to 50 entries with `line` and `cells` |
+
+### The fixed copy
+
+`fixFile` resolves to:
+
+| Field | Meaning |
+| --- | --- |
+| `file` | The new `File`. A changed file gets `-fixed` in its name, unless the ending changed |
+| `original` | The file you passed in, unchanged |
+| `changes` | A list of sentences saying what was done |
+| `notes` | A list of things to know, such as lost photo details |
+| `diagnosis` | A new diagnosis of the fixed copy. Look at `diagnosis.ok`, because some problems may remain |
+| `csv` | For a converted CSV: `rowCount`, `changedCount`, and `changed` with up to 20 entries of `line`, `before` and `after`. Otherwise `null` |
+
+### Problem codes
+
+| Code | Level | Can it be fixed here? |
+| --- | --- | --- |
+| `empty` | error | No |
+| `damaged` | error | No. The end is missing or the image cannot be opened |
+| `locked` | error | No. A password or encryption |
+| `unknown-type` | error | No |
+| `type-not-allowed` | error | Images the browser can open, if JPG, PNG or WebP is allowed |
+| `excel-as-csv` | error | No |
+| `wrong-extension` | error | Yes |
+| `too-large` | error | Images only |
+| `too-small` | error | Images only |
+| `wrong-dimensions` | error | Yes, if the browser can open the image |
+| `rotation` | warning | Yes, if the browser can open the image |
+| `wrong-encoding` | error | Yes |
+| `encoding-unreadable` | error | No. Choose another encoding |
+| `has-bom` | warning | Yes |
+| `no-bom` | error | Yes |
+| `wrong-delimiter` | error | Yes, unless the quotes are broken or the encoding cannot be read |
+| `bad-quotes` | error | No |
+| `uneven-rows` | error | No |
+| `missing-columns` | error | No |
+| `no-rows` | warning | No |
+| `not-checked` | warning | No. The CSV is over 25 MB |
+
+When a file is empty, damaged, locked or unknown, nothing in it is offered a fix.
 
 ## Limits
 

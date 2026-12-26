@@ -215,7 +215,7 @@ export async function fixFile(file, diagnosis, options = {}) {
     if (codes.includes('has-bom')) changes.push('Removed the hidden marker at the start');
     if (codes.includes('no-bom')) changes.push('Added the UTF-8 marker at the start');
     if (codes.includes('wrong-delimiter')) changes.push('Changed the column separator. Every value was compared and is the same');
-    out = { bytes: r.bytes, type: 'csv', changes, notes: [], csv: r };
+    out = { bytes: r.bytes, type: 'csv', changes, notes: [], csv: { changed: r.changed, changedCount: r.changedCount, rowCount: r.rowCount } };
   } else out = { bytes: file, type: info.type, changes: [], notes: ['Only the name changed. The content is the same.'] };
   const name = fixedName(file.name, out.type);
   if (codes.includes('wrong-extension')) out.changes.unshift(`Renamed to ${name}`);

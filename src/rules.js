@@ -14,11 +14,18 @@ function range(min, max, label) {
   if (min && max && min > max) throw new Error(`${label}: the minimum is larger than the maximum.`);
 }
 
+// A misspelt name would switch a rule off without anyone noticing, so it is an error.
+function checkNames(value, known, group) {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error(group ? `The rule "${group}" must be an object with ${known.join(', ')}.` : 'Rules must be an object.');
+  for (const k of Object.keys(value)) {
+    if (!known.includes(k)) throw new Error(`Unknown rule "${group ? `${group}.` : ''}${k}". Use ${known.join(', ')}.`);
+  }
+}
+
 /** Checks a site's rules and fills in defaults. Throws an Error a person can act on. */
 export function normalizeRules(input = {}) {
-  if (typeof input !== 'object' || input === null || Array.isArray(input)) throw new Error('Rules must be an object.');
-  const known = ['types', 'minKB', 'maxKB', 'image', 'csv'];
-  for (const k of Object.keys(input)) if (!known.includes(k)) throw new Error(`Unknown rule "${k}". Use ${known.join(', ')}.`);
+  checkNames(input, ['types', 'minKB', 'maxKB', 'image', 'csv'], '');
+  if (input.types && typeof input.types !== 'string' && !Array.isArray(input.types)) throw new Error('The rule "types" must be a list, such as ["jpg", "png"].');
   const list = typeof input.types === 'string' ? input.types.split(/[\s,]+/) : input.types || [];
   const types = [...new Set(list.filter(Boolean).map((t) => {
     const type = typeForExtension(t);
@@ -29,7 +36,8 @@ export function normalizeRules(input = {}) {
   const maxKB = number(input.maxKB, 'Maximum size');
   range(minKB, maxKB, 'File size');
 
-  const img = input.image || {};
+  const img = input.image ?? {};
+  checkNames(img, ['width', 'height', 'minWidth', 'maxWidth', 'minHeight', 'maxHeight'], 'image');
   const width = number(img.width, 'Width'), height = number(img.height, 'Height');
   const image = {
     minWidth: width || number(img.minWidth, 'Minimum width'),
@@ -40,7 +48,9 @@ export function normalizeRules(input = {}) {
   range(image.minWidth, image.maxWidth, 'Image width');
   range(image.minHeight, image.maxHeight, 'Image height');
 
-  const c = input.csv || {};
+  const c = input.csv ?? {};
+  checkNames(c, ['columns', 'delimiter', 'encoding'], 'csv');
+  if (c.columns && typeof c.columns !== 'string' && !Array.isArray(c.columns)) throw new Error('The rule "csv.columns" must be a list, such as ["name", "email"].');
   const columns = (typeof c.columns === 'string' ? c.columns.split(',') : c.columns || []).map((x) => String(x).trim()).filter(Boolean);
   const encoding = c.encoding === null ? null : String(c.encoding || 'utf-8').toLowerCase();
   if (encoding && !['utf-8', 'utf-8-bom'].includes(encoding)) throw new Error('CSV encoding must be "utf-8", "utf-8-bom" or null for any.');

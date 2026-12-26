@@ -224,6 +224,33 @@ test('rules are checked', () => {
   assert.deepEqual(normalizeRules({ types: '.jpeg, PNG' }).types, ['jpg', 'png']);
 });
 
+test('misspelt names and wrong shapes inside image and csv are errors', () => {
+  assert.throws(() => normalizeRules({ image: { widht: 1 } }), /Unknown rule "image\.widht"\. Use width, height/);
+  assert.throws(() => normalizeRules({ csv: { cols: 1 } }), /Unknown rule "csv\.cols"\. Use columns, delimiter, encoding/);
+  for (const bad of [5, 'x', [], false]) {
+    assert.throws(() => normalizeRules({ image: bad }), /"image" must be an object/);
+    assert.throws(() => normalizeRules({ csv: bad }), /"csv" must be an object/);
+  }
+  assert.throws(() => normalizeRules({ types: 5 }), /"types" must be a list/);
+  assert.throws(() => normalizeRules({ csv: { columns: 5 } }), /"csv\.columns" must be a list/);
+  assert.throws(() => diagnose(B('a,b'), 'a.csv', { csv: { cols: 1 } }), /Unknown rule/);
+  const full = { types: ['csv'], minKB: 1, maxKB: 2, image: { minWidth: 1, maxWidth: 2, minHeight: 1, maxHeight: 2 }, csv: { columns: ['a'], delimiter: 'tab', encoding: 'utf-8' } };
+  assert.deepEqual(normalizeRules(normalizeRules(full)), normalizeRules(full), 'checked rules can be checked again');
+  assert.doesNotThrow(() => normalizeRules({ image: undefined, csv: null }));
+});
+
+test('the README lists every problem code and every export', async () => {
+  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../src/diagnose.js', import.meta.url), 'utf8');
+  const used = new Set([...source.matchAll(/add\((?:[^?\n]*\? )??'([a-z-]+)'(?: : '([a-z-]+)')?/g)].flatMap((m) => [m[1], m[2]]).filter(Boolean));
+  const section = readme.split('### Problem codes')[1].split('\n## ')[0];
+  const listed = new Set([...section.matchAll(/^\| `([a-z-]+)`/gm)].map((m) => m[1]));
+  assert.deepEqual([...listed].sort(), [...used].sort());
+  const api = await import('../src/index.js');
+  const functions = readme.split('### Functions')[1].split('\n### ')[0];
+  assert.deepEqual([...functions.matchAll(/^\| `(\w+)/gm)].map((m) => m[1]).sort(), Object.keys(api).sort());
+});
+
 test('image plan never stretches', () => {
   const exact = { minWidth: 413, maxWidth: 413, minHeight: 531, maxHeight: 531 };
   assert.ok(needsReshape(900, 700, exact));

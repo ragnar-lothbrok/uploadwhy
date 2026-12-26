@@ -52,3 +52,49 @@ test('widget handles several files, no replacing, and detach', async () => {
   assert.deepEqual(result, { names: ['a.png', 'b.png'], gone: true });
   await page.close();
 });
+
+test('a mistake in data-uploadwhy is reported in the console, and attach throws', async () => {
+  const page = await open('widget.html');
+  const r = await page.evaluate(() => {
+    const input = Object.assign(document.createElement('input'), { type: 'file' });
+    input.dataset.uploadwhy = '{"image":{"widht":300}}';
+    document.querySelector('main').append(input);
+    Uploadwhy.attachAll();
+    let thrown = '';
+    try { Uploadwhy.attach(input, { csv: { cols: 1 } }); } catch (e) { thrown = e.message; }
+    const watched = !!input.nextSibling;
+    input.dataset.uploadwhy = '{"image":{"width":300}}';
+    Uploadwhy.attachAll();
+    return { thrown, watched, fixed: input.nextSibling?.className };
+  });
+  assert.match(r.thrown, /Unknown rule "csv\.cols"/);
+  assert.deepEqual([r.watched, r.fixed], [false, 'uploadwhy']);
+  assert.equal(page.problems.length, 1);
+  assert.match(page.problems[0], /not being checked.*Unknown rule "image\.widht"/);
+  await page.close();
+});
+
+test('results have the shape the README describes', async () => {
+  const page = await open('widget.html');
+  const keys = await page.evaluate(async (bytes) => {
+    const file = new File([new Uint8Array(bytes)], 'c.csv');
+    const d = await Uploadwhy.inspect(file, { types: ['csv'], csv: { delimiter: 'comma' } });
+    const r = await Uploadwhy.fixFile(file, d);
+    let refused = '';
+    const empty = new File([], 'a.pdf');
+    try { await Uploadwhy.fixFile(empty, await Uploadwhy.inspect(empty, {})); } catch (e) { refused = e.message; }
+    const k = (o) => Object.keys(o).sort();
+    return { d: k(d), p: k(d.problems[0]), info: k(d.info), csv: k(d.info.csv), r: k(r), rcsv: k(r.csv), row: k(r.csv.changed[0]), refused };
+  }, [...buffer('contacts-europe.csv')]);
+  assert.deepEqual(keys, {
+    d: ['canFix', 'decodable', 'info', 'ok', 'problems', 'rules'],
+    p: ['advice', 'code', 'detail', 'fix', 'level', 'title'],
+    info: ['animated', 'csv', 'height', 'label', 'name', 'orientation', 'size', 'type', 'width'],
+    csv: ['delimiter', 'doubtful', 'encoding', 'fragile', 'header', 'preview', 'rowCount', 'sure'],
+    r: ['changes', 'csv', 'diagnosis', 'file', 'notes', 'original'],
+    rcsv: ['changed', 'changedCount', 'rowCount'],
+    row: ['after', 'before', 'line'],
+    refused: 'There is nothing here that can be fixed safely.',
+  });
+  await page.close();
+});
