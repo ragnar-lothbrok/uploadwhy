@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>filemend: why was my file rejected?</title>
+<meta name="description" content="Find out why a site rejected your file and make a copy that fits. Photos, PDFs and CSV files are checked in your browser and never uploaded.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<script src="dist/filemend.js" defer></script>
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#rules-title">Skip to the checker</a>
+<header>
+  <span class="brand">filemend</span>
+  <nav aria-label="Site"><a href="widget.html">For your site</a> <a href="https://github.com/ragnar-lothbrok/filemend">GitHub</a></nav>
+</header>
+<main>
+  <h1>Why was my file rejected?</h1>
+  <p class="lead">Say what the site asks for, then choose your file. You will see what is wrong and, where it can be done safely, get a corrected copy. Your file stays on this device.</p>
+
+  <section aria-labelledby="rules-title">
+    <h2 id="rules-title">What does the site ask for?</h2>
+    <label class="field" for="preset">Start from
+      <select id="preset"></select>
+    </label>
+    <p id="summary" class="summary" aria-live="polite"></p>
+    <details id="edit">
+      <summary>Change the rules</summary>
+      <form id="rules">
+        <fieldset>
+          <legend>Accepted file types</legend>
+          <div id="types" class="checks"></div>
+          <p class="hint">Leave all unticked to accept any type.</p>
+        </fieldset>
+        <fieldset>
+          <legend>File size in KB</legend>
+          <div class="pair"><label>At least<input name="minKB" type="number" min="0" step="any" inputmode="decimal"></label><label>At most<input name="maxKB" type="number" min="0" step="any" inputmode="decimal"></label></div>
+          <p class="hint">1 MB is 1024 KB.</p>
+        </fieldset>
+        <fieldset id="image-rules">
+          <legend>Image size in pixels</legend>
+          <div class="pair"><label>Width from<input name="minWidth" type="number" min="1" inputmode="numeric"></label><label>Width to<input name="maxWidth" type="number" min="1" inputmode="numeric"></label></div>
+          <div class="pair"><label>Height from<input name="minHeight" type="number" min="1" inputmode="numeric"></label><label>Height to<input name="maxHeight" type="number" min="1" inputmode="numeric"></label></div>
+          <p class="hint">For an exact size, enter the same number twice.</p>
+        </fieldset>
+        <fieldset id="csv-rules">
+          <legend>CSV</legend>
+          <label>Columns it must have, separated by commas<input name="columns" type="text" autocomplete="off"></label>
+          <div class="pair">
+            <label>Separator<select name="delimiter"><option value="">Any</option><option value="comma">Comma</option><option value="semicolon">Semicolon</option><option value="tab">Tab</option><option value="pipe">Pipe</option></select></label>
+            <label>Encoding<select name="encoding"><option value="utf-8">UTF-8</option><option value="utf-8-bom">UTF-8 with marker (BOM)</option><option value="any">Any</option></select></label>
+          </div>
+        </fieldset>
+        <button type="button" id="share" class="plain">Copy a link with these rules</button>
+        <span id="shared" role="status"></span>
+      </form>
+    </details>
+    <p id="rules-error" class="error" role="alert"></p>
+  </section>
+
+  <section aria-labelledby="file-title">
+    <h2 id="file-title">Your file</h2>
+    <label class="drop" id="drop" for="file"><span class="drop-main">Choose a file</span><span class="drop-hint">or drop it here</span>
+      <input id="file" type="file"></label>
+    <details id="samples-box">
+      <summary>No file to hand? Try a sample</summary>
+      <ul id="samples"></ul>
+    </details>
+    <div id="panel" hidden></div>
+  </section>
+
+  <section aria-labelledby="limits-title" class="limits">
+    <h2 id="limits-title">What it can and cannot do</h2>
+    <ul>
+      <li>It corrects file names, converts and resizes photos, and changes the encoding and separator of CSV files.</li>
+      <li>It does not repair damaged files, remove or guess passwords, or shrink PDFs. It tells you what to do instead.</li>
+      <li>HEIC photos can be converted only in browsers that can open them, such as Safari.</li>
+      <li>A site may have checks it does not tell you about, so a file that passes here can still be refused.</li>
+    </ul>
+  </section>
+</main>
+<footer><p>Open source under the MIT licence. No accounts, no tracking, no uploads.</p></footer>
+</body>
+</html>

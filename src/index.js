@@ -1,0 +1,95 @@
+import { Panel } from './panel.js';
+import { normalizeRules } from './rules.js';
+
+export { diagnose } from './diagnose.js';
+export { fixCsv, fixFile, inspect } from './fix.js';
+export { normalizeRules, Panel };
+
+const attached = new WeakMap();
+
+/**
+ * Watches a file input. When a chosen file breaks the rules, a panel appears under the input.
+ * Events on the input (all bubble):
+ *   filemend:checked  detail { file, diagnosis }
+ *   filemend:fixed    detail { file, original, changes, diagnosis }
+ * options.replace (default true): also put the fixed file into the input and fire "change".
+ * options.showWhenOk (default false): show the panel for good files too.
+ */
+export function attach(input, rulesInput, { replace = true, showWhenOk = false } = {}) {
+  if (!(input instanceof HTMLInputElement) || input.type !== 'file') throw new Error('Filemend.attach needs an <input type="file">.');
+  attached.get(input)?.detach();
+  const rules = rulesInput || {};
+  normalizeRules(rules); // Fail early, with a clear message, if the rules are wrong.
+  const area = document.createElement('div');
+  area.className = 'filemend';
+  input.after(area);
+  let ours = false;
+  let turn = 0;
+  const send = (name, detail) => input.dispatchEvent(new CustomEvent(name, { bubbles: true, detail }));
+
+  const onchange = async () => {
+    if (ours) return;
+    const mine = ++turn;
+    area.replaceChildren();
+    for (const file of [...input.files]) {
+      const host = document.createElement('div');
+      host.style.marginTop = '1rem';
+      host.hidden = true;
+      area.append(host);
+      const panel = new Panel(host, {
+        rules,
+        useLabel: 'Use the fixed copy',
+        onfixed: (r) => {
+          if (replace) {
+            const dt = new DataTransfer();
+            for (const f of input.files) dt.items.add(f === current ? r.file : f);
+            input.files = dt.files;
+            // Reading back gives the File object the input now holds.
+            current = [...input.files].find((f) => f.name === r.file.name && f.size === r.file.size) || r.file;
+          }
+          send('filemend:fixed', { file: r.file, original: r.original, changes: r.changes, diagnosis: r.diagnosis });
+          if (replace) {
+            ours = true;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+            ours = false;
+          }
+        },
+      });
+      let current = file;
+      const d = await panel.check(file);
+      if (mine !== turn) return;
+      host.hidden = !!d && !d.problems.length && !showWhenOk;
+      if (d) send('filemend:checked', { file, diagnosis: d });
+    }
+  };
+  input.addEventListener('change', onchange);
+  const handle = {
+    detach() {
+      turn++;
+      input.removeEventListener('change', onchange);
+      area.remove();
+      attached.delete(input);
+    },
+  };
+  attached.set(input, handle);
+  if (input.files.length) onchange();
+  return handle;
+}
+
+/** Attaches to every <input type="file" data-filemend='{...rules}'>. */
+export function attachAll(root = document) {
+  for (const input of root.querySelectorAll('input[type=file][data-filemend]')) {
+    if (attached.has(input)) continue;
+    try {
+      attach(input, JSON.parse(input.dataset.filemend || '{}'));
+    } catch (e) {
+      console.error('filemend: could not read data-filemend.', e.message);
+    }
+  }
+}
+
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => attachAll());
+  else attachAll();
+}
