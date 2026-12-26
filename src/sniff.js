@@ -174,6 +174,9 @@ function readFtyp(b) {
       const w = u32be(b, i + 8), h = u32be(b, i + 12);
       if (w * h > (out.width || 0) * (out.height || 0)) { out.width = w; out.height = h; }
     }
+    // Phones store portrait photos on their side, with an "irot" box that holds quarter turns.
+    const turn = indexOfAscii(b, 'irot', 0, limit);
+    if (turn !== -1 && b[turn + 4] & 1) [out.width, out.height] = [out.height, out.width];
   }
   return out;
 }

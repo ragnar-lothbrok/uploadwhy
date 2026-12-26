@@ -96,6 +96,17 @@ test('HEIC named .jpg: convert where the browser can, explain where it cannot', 
   assert.deepEqual([no.info.type, no.info.width, no.info.height], ['heic', 480, 640]);
 });
 
+test('a portrait HEIC stored on its side reports the size people see', () => {
+  const heic = Buffer.from(sample('iphone-photo.jpg'));
+  heic[heic.indexOf('irot') + 4] = 3; // three quarter turns
+  assert.deepEqual([sniff(heic).width, sniff(heic).height], [640, 480]);
+});
+
+test('the pixel message names only the sides that have a rule', () => {
+  const d = diagnose(sample('passport.jpg'), 'p.jpg', { image: { maxWidth: 600 } });
+  assert.match(find(d, 'wrong-dimensions').detail, /wants a width of at most 600\.$/);
+});
+
 test('types the site refuses', () => {
   expectProblem(png(4, 4), 'a.png', { types: ['jpg'] }, 'type-not-allowed', true);
   expectProblem(png(4, 4), 'a.png', { types: ['pdf'] }, 'type-not-allowed', false);

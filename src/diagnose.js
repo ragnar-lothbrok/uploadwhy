@@ -31,7 +31,7 @@ export function readCsv(bytes, guess, rules, options = {}) {
 /**
  * Finds out why a file would be rejected.
  * bytes: Uint8Array, name: file name, rules: see README.
- * options: { encoding, delimiter } chosen by the person, { decodable } whether this browser can open the image.
+ * options: { encoding, delimiter } chosen by the person, { decodable, width, height } what the browser found when it opened the image.
  */
 export function diagnose(bytes, name, rulesInput, options = {}) {
   const rules = normalizeRules(rulesInput);
@@ -52,6 +52,8 @@ export function diagnose(bytes, name, rulesInput, options = {}) {
     orientation: found.orientation || 1, animated: !!found.animated,
   };
   if (info.orientation >= 5) [info.width, info.height] = [info.height, info.width];
+  // The browser's own answer wins, and is the only one for formats such as TIFF.
+  if (options.width) [info.width, info.height] = [options.width, options.height];
   const done = (blocked) => {
     if (blocked) for (const p of problems) p.fix = null;
     return {
@@ -140,11 +142,12 @@ export function diagnose(bytes, name, rulesInput, options = {}) {
   // Image shape
   if (T.image && info.width) {
     const { minWidth, maxWidth, minHeight, maxHeight } = rules.image;
-    const side = (min, max) => (min && min === max ? `exactly ${nf(min)}` : min && max ? `${nf(min)} to ${nf(max)}` : min ? `at least ${nf(min)}` : max ? `at most ${nf(max)}` : 'any');
+    const side = (min, max) => (min && min === max ? `exactly ${nf(min)}` : min && max ? `${nf(min)} to ${nf(max)}` : min ? `at least ${nf(min)}` : `at most ${nf(max)}`);
+    const wants = [(minWidth || maxWidth) && `a width of ${side(minWidth, maxWidth)}`, (minHeight || maxHeight) && `a height of ${side(minHeight, maxHeight)}`].filter(Boolean).join(' and ');
     const off = info.width < minWidth || info.height < minHeight || (maxWidth && info.width > maxWidth) || (maxHeight && info.height > maxHeight);
     if (off) {
       add('wrong-dimensions', 'The image is the wrong size in pixels',
-        `It is ${nf(info.width)} × ${nf(info.height)}. The site wants a width of ${side(minWidth, maxWidth)} and a height of ${side(minHeight, maxHeight)}.`, lossy
+        `It is ${nf(info.width)} × ${nf(info.height)}. The site wants ${wants}.`, lossy
           ? { fix: 'Resize it without stretching' } : { advice: 'Resize it in a photo app.' });
     }
     if (info.orientation !== 1) {

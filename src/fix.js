@@ -128,13 +128,14 @@ export async function inspect(file, rules, options = {}) {
   } catch {
     throw new FixError('The browser could not read this file. It may have moved, or still be downloading from cloud storage.');
   }
-  let decodable = options.decodable;
+  let { decodable, width, height } = options;
   if (decodable === undefined && TYPES[sniff(bytes.subarray(0, 4096)).type].image) {
     const bmp = await decodeImage(new Blob([bytes]));
     decodable = !!bmp;
+    if (bmp) ({ width, height } = bmp);
     bmp?.close();
   }
-  return { ...diagnose(bytes, file.name, rules, { ...options, decodable }), decodable };
+  return { ...diagnose(bytes, file.name, rules, { ...options, decodable, width, height }), decodable };
 }
 
 function hasTransparency(ctx, w, h) {
