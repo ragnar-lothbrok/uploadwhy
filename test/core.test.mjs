@@ -247,7 +247,7 @@ test('the README lists every problem code and every export', async () => {
   const listed = new Set([...section.matchAll(/^\| `([a-z-]+)`/gm)].map((m) => m[1]));
   assert.deepEqual([...listed].sort(), [...used].sort());
   const api = await import('../src/index.js');
-  const functions = readme.split('### Functions')[1].split('\n### ')[0];
+  const functions = readme.split('### Functions')[1].split('\n| Option')[0];
   assert.deepEqual([...functions.matchAll(/^\| `(\w+)/gm)].map((m) => m[1]).sort(), Object.keys(api).sort());
 });
 
