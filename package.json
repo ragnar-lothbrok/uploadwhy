@@ -29,5 +29,9 @@
     "samples": "node scripts/make-samples.mjs",
     "start": "node scripts/serve.mjs",
     "test": "node --test --test-concurrency=3 --test-timeout=60000 \"test/*.test.mjs\""
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1"
   }
 }
