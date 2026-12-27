@@ -29,12 +29,13 @@ const csvTable = (rows) => h('div', { className: 'scroll', tabIndex: 0, role: 'r
 
 /** One panel shows one file: what is wrong, the fix, and the result. */
 export class Panel {
-  constructor(host, { rules = {}, useLabel = null, onfixed = null, onchecked = null } = {}) {
+  constructor(host, { rules = {}, useLabel = null, onfixed = null, onchecked = null, pdfScript = null } = {}) {
     this.host = host;
     this.rules = rules;
     this.useLabel = useLabel;
     this.onfixed = onfixed;
     this.onchecked = onchecked;
+    this.pdfScript = pdfScript;
     this.urls = [];
     this.turn = 0;
     const root = host.shadowRoot || host.attachShadow({ mode: 'open' });
@@ -67,7 +68,7 @@ export class Panel {
     this.options = { mode: 'pad' };
     this.box.append(h('p', { className: 'busy' }, `Checking ${file.name}…`));
     try {
-      const d = await inspect(file, this.rules);
+      const d = await inspect(file, this.rules, { pdfScript: this.pdfScript });
       if (turn !== this.turn) return null;
       this.d = d;
       this.render();
@@ -87,7 +88,7 @@ export class Panel {
   async recheck(change, focusId) {
     Object.assign(this.options, change);
     const turn = ++this.turn;
-    const d = await inspect(this.file, this.rules, { ...this.options, decodable: this.d.decodable });
+    const d = await inspect(this.file, this.rules, { ...this.options, pdfScript: this.pdfScript, decodable: this.d.decodable });
     if (turn !== this.turn) return;
     this.d = d;
     const stay = this.host.shadowRoot.activeElement?.id === focusId;
@@ -118,12 +119,22 @@ export class Panel {
         p.fix ? h('p', { className: 'fix' }, h('b', {}, 'Fix: '), p.fix) : null,
         p.advice ? h('p', {}, h('b', {}, 'What to do: '), p.advice) : null))) : null,
       this.shapeChoice(),
+      this.sheetChoice(),
       this.csvPart(),
     ];
     this.result = h('div', { className: 'result' });
     if (fixes.length) box.push(h('button', { className: 'main', id: 'fix', type: 'button', onclick: () => this.fix() }, 'Make a fixed copy'));
     box.push(this.result);
     this.box.replaceChildren(...box.filter(Boolean));
+  }
+
+  sheetChoice() {
+    const { sheets } = this.d.info;
+    if (!sheets || sheets.length < 2 || !this.d.canFix) return null;
+    this.options.sheet ??= (sheets.find((s) => !s.hidden) || sheets[0]).name;
+    return h('label', { className: 'field one', htmlFor: 'sheet' }, 'This workbook has more than one sheet. A CSV holds only one. Sheet to convert',
+      h('select', { id: 'sheet', onchange: (e) => { this.options.sheet = e.target.value; this.result.replaceChildren(); } },
+        sheets.map((s) => h('option', { value: s.name, selected: s.name === this.options.sheet }, s.hidden ? `${s.name} (hidden)` : s.name))));
   }
 
   shapeChoice() {
@@ -163,7 +174,7 @@ export class Panel {
     button.disabled = true;
     button.textContent = 'Working…';
     try {
-      const r = await fixFile(this.file, this.d, this.options);
+      const r = await fixFile(this.file, this.d, { ...this.options, pdfScript: this.pdfScript });
       if (turn !== this.turn) return;
       this.showResult(r);
     } catch (e) {
@@ -187,6 +198,7 @@ export class Panel {
       r.notes.map((n) => h('p', { className: 'meta' }, n)),
       image ? h('div', { className: 'compare' }, figure(r.original, this.d.info, 'Before'), figure(r.file, r.diagnosis.info, 'After')) : null,
       r.csv ? this.csvChanges(r.csv) : null,
+      r.sheet !== null && r.diagnosis.info.csv ? [h('p', {}, 'The first rows of the new file:'), csvTable(r.diagnosis.info.csv.preview)] : null,
       left.length ? h('div', { className: 'note' }, h('p', {}, h('b', {}, 'Still to do by hand')),
         h('ul', {}, left.map((p) => h('li', {}, `${p.title}. ${p.detail}`)))) : null,
       h('div', { className: 'actions' },

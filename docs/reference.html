@@ -27,6 +27,8 @@
       <li><a href="#fixed">The fixed copy</a></li>
       <li><a href="#codes">Problem codes</a></li>
       <li><a href="#link">Rules in a link</a></li>
+      <li><a href="#pdf">Shrinking PDFs</a></li>
+      <li><a href="#xlsx">Workbooks to CSV</a></li>
       <li><a href="#style">Colours and security policy</a></li>
     </ul>
   </section>
@@ -47,6 +49,7 @@ watcher.detach(); // when you remove the form</code></pre>
       <tbody>
         <tr><td><code>replace</code></td><td><code>true</code></td><td>Put the fixed file into the input. With <code>false</code> you only get the event</td></tr>
         <tr><td><code>showWhenOk</code></td><td><code>false</code></td><td>Show the panel for files that pass as well</td></tr>
+        <tr><td><code>pdfScript</code></td><td>none</td><td>Address of <code>uploadwhy-pdf.js</code> on your site. Give it to let people shrink PDFs, see <a href="#pdf">Shrinking PDFs</a></td></tr>
       </tbody>
     </table>
     </div>
@@ -131,6 +134,8 @@ if (!diagnosis.ok &amp;&amp; diagnosis.canFix) {
         <tr><td><code>encoding</code></td><td><code>inspect</code>, <code>diagnose</code>, <code>fixFile</code></td><td>Read the CSV in this encoding instead of guessing, for example <code>"windows-1251"</code>. Give the same value to <code>inspect</code> and <code>fixFile</code></td></tr>
         <tr><td><code>delimiter</code></td><td><code>inspect</code>, <code>diagnose</code>, <code>fixFile</code></td><td>Read the CSV with this separator instead of guessing: a comma, semicolon, tab or pipe character. Give the same value to both</td></tr>
         <tr><td><code>mode</code></td><td><code>fixFile</code></td><td>When the picture has a different shape from the rules: <code>"pad"</code> (default) adds a white border, <code>"crop"</code> trims the edges</td></tr>
+        <tr><td><code>sheet</code></td><td><code>fixFile</code></td><td>Name of the workbook sheet to convert to CSV. Without it, the first sheet that is not hidden</td></tr>
+        <tr><td><code>pdfScript</code></td><td><code>inspect</code>, <code>fixFile</code></td><td>Address of <code>uploadwhy-pdf.js</code>. Give the same value to both. Without it a PDF is not offered a fix, unless the script is already on the page</td></tr>
       </tbody>
     </table>
     </div>
@@ -175,6 +180,7 @@ if (!diagnosis.ok &amp;&amp; diagnosis.canFix) {
         <tr><td><code>orientation</code></td><td>The EXIF value, 1 when upright</td></tr>
         <tr><td><code>animated</code></td><td><code>true</code> for an animated image</td></tr>
         <tr><td><code>csv</code></td><td>For CSV files only, see below</td></tr>
+        <tr><td><code>sheets</code></td><td>For a workbook that can be converted: each sheet with <code>name</code> and <code>hidden</code></td></tr>
       </tbody>
     </table>
     </div>
@@ -213,7 +219,7 @@ if (!diagnosis.ok &amp;&amp; diagnosis.canFix) {
 
   <section aria-labelledby="fixed">
     <h2 id="fixed">The fixed copy</h2>
-    <p><code>fixFile</code> resolves to this, and <code>uploadwhy:fixed</code> carries the same fields except <code>notes</code> and <code>csv</code>.</p>
+    <p><code>fixFile</code> resolves to this, and <code>uploadwhy:fixed</code> carries the same fields except <code>notes</code>, <code>csv</code> and <code>sheet</code>.</p>
     <div class="scroll" tabindex="0" role="region" aria-label="Fixed copy fields">
     <table>
       <thead><tr><th scope="col">Field</th><th scope="col">Meaning</th></tr></thead>
@@ -224,6 +230,7 @@ if (!diagnosis.ok &amp;&amp; diagnosis.canFix) {
         <tr><td><code>notes</code></td><td>A list of things to know, such as lost photo details</td></tr>
         <tr><td><code>diagnosis</code></td><td>A new diagnosis of the fixed copy. Look at <code>diagnosis.ok</code>, because some problems may remain</td></tr>
         <tr><td><code>csv</code></td><td>For a converted CSV: <code>rowCount</code>, <code>changedCount</code>, and <code>changed</code> with up to 20 entries of <code>line</code>, <code>before</code> and <code>after</code>. Otherwise <code>null</code></td></tr>
+        <tr><td><code>sheet</code></td><td>For a workbook: the name of the sheet that was converted. Otherwise <code>null</code></td></tr>
       </tbody>
     </table>
     </div>
@@ -239,10 +246,10 @@ if (!diagnosis.ok &amp;&amp; diagnosis.canFix) {
         <tr><td><code>damaged</code></td><td>error</td><td>No. The end is missing or the image cannot be opened</td></tr>
         <tr><td><code>locked</code></td><td>error</td><td>No. A password or encryption</td></tr>
         <tr><td><code>unknown-type</code></td><td>error</td><td>No</td></tr>
-        <tr><td><code>type-not-allowed</code></td><td>error</td><td>Images the browser can open, if JPG, PNG or WebP is allowed</td></tr>
-        <tr><td><code>excel-as-csv</code></td><td>error</td><td>No</td></tr>
+        <tr><td><code>type-not-allowed</code></td><td>error</td><td>Images the browser can open, if JPG, PNG or WebP is allowed. An <code>.xlsx</code> workbook, if CSV is allowed</td></tr>
+        <tr><td><code>excel-as-csv</code></td><td>error</td><td>Yes for <code>.xlsx</code>, by converting one sheet. No for the older <code>.xls</code></td></tr>
         <tr><td><code>wrong-extension</code></td><td>error</td><td>Yes</td></tr>
-        <tr><td><code>too-large</code></td><td>error</td><td>Images only</td></tr>
+        <tr><td><code>too-large</code></td><td>error</td><td>Images. PDFs with JPEG pictures inside, if the PDF part is switched on</td></tr>
         <tr><td><code>too-small</code></td><td>error</td><td>Images only</td></tr>
         <tr><td><code>wrong-dimensions</code></td><td>error</td><td>Yes, if the browser can open the image</td></tr>
         <tr><td><code>rotation</code></td><td>warning</td><td>Yes, if the browser can open the image</td></tr>
@@ -268,11 +275,46 @@ if (!diagnosis.ok &amp;&amp; diagnosis.canFix) {
     <pre tabindex="0"><code>https://ragnar-lothbrok.github.io/uploadwhy/#rules=%7B%22types%22%3A%5B%22pdf%22%5D%2C%22maxKB%22%3A300%7D</code></pre>
   </section>
 
+  <section aria-labelledby="pdf">
+    <h2 id="pdf">Shrinking PDFs</h2>
+    <p>Scanned PDFs are often too large for a form. The widget can make them smaller, but only if you switch it on, because it needs a second script, <code>dist/uploadwhy-pdf.js</code> (about 430 KB, 180 KB gzipped). It contains the pdf-lib library. Copy it to your site together with <code>uploadwhy-pdf.LICENSES.txt</code>, then say where it is:</p>
+    <pre tabindex="0"><code>&lt;input type="file" data-uploadwhy='{"types":["pdf"],"maxKB":500}' data-uploadwhy-pdf="/js/uploadwhy-pdf.js"&gt;</code></pre>
+    <p>From code, pass <code>{ pdfScript: '/js/uploadwhy-pdf.js' }</code> as the third argument of <code>attach</code>, and to both <code>inspect</code> and <code>fixFile</code>.</p>
+    <p>The script is fetched from that address the first time someone asks to shrink a PDF, and not before. The request carries no file data. Without <code>pdfScript</code> nothing is fetched, and a PDF that is too large gets advice only. If you load the script yourself with a <code>&lt;script&gt;</code> tag, no address is needed.</p>
+    <p>It works in this order and stops as soon as the file fits:</p>
+    <ol>
+      <li>Packs the file more tightly without changing any picture.</li>
+      <li>Saves the JPEG pictures inside it again at lower quality.</li>
+      <li>Makes those pictures smaller in pixels, down to half their size and no further.</li>
+    </ol>
+    <p>Text you can select, links, form fields and the page size stay as they are. It refuses when the PDF is signed, because the signature would break, when it is locked, when it has no JPEG pictures, and when it cannot be made small enough without becoming hard to read.</p>
+  </section>
+
+  <section aria-labelledby="xlsx">
+    <h2 id="xlsx">Workbooks to CSV</h2>
+    <p>When the rules allow CSV and someone chooses an Excel workbook (<code>.xlsx</code>, also one renamed to <code>.csv</code>), the fix converts one sheet. Nothing needs switching on. The CSV uses the separator and encoding from your <code>csv</code> rules, a comma and UTF-8 if you gave none, and is then checked against the rest of the rules, such as required columns.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="How workbook cells are written">
+    <table class="fit">
+      <thead><tr><th scope="col">In the workbook</th><th scope="col">In the CSV</th></tr></thead>
+      <tbody>
+        <tr><td>Text</td><td>Copied exactly, including leading zeros</td></tr>
+        <tr><td>Date, time</td><td><code>2025-01-31</code>, <code>13:05:00</code>, or both with a space between</td></tr>
+        <tr><td>Number</td><td>As stored, up to 15 digits, without currency signs, percent signs or thousands separators. 12.5% becomes <code>0.125</code></td></tr>
+        <tr><td>Formula</td><td>The value Excel last worked out</td></tr>
+        <tr><td>True or false</td><td><code>TRUE</code>, <code>FALSE</code></td></tr>
+        <tr><td>Merged cells</td><td>The value in the first cell, the others empty</td></tr>
+        <tr><td>Empty rows</td><td>Left out, and counted in the notes</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>The older <code>.xls</code> format, <code>.xlsb</code> and workbooks with a password are not converted. A hidden sheet can be chosen but is never the default.</p>
+  </section>
+
   <section aria-labelledby="style">
     <h2 id="style">Colours and security policy</h2>
     <p>The panel uses a shadow root, so your styles do not leak into it. Set any of these on the page or on a parent of the input to match your colours:</p>
     <p><code>--uploadwhy-accent</code> <code>--uploadwhy-on-accent</code> <code>--uploadwhy-ink</code> <code>--uploadwhy-soft</code> <code>--uploadwhy-bg</code> <code>--uploadwhy-tint</code> <code>--uploadwhy-line</code> <code>--uploadwhy-good</code> <code>--uploadwhy-bad</code></p>
-    <p>With a Content Security Policy, allow <code>blob:</code> in <code>img-src</code> for the before and after previews. The script makes no network requests.</p>
+    <p>With a Content Security Policy, allow <code>blob:</code> in <code>img-src</code> for the before and after previews. The script makes no network requests, unless you give it <code>pdfScript</code>. Then it loads that one script, so its address must be allowed by <code>script-src</code>.</p>
   </section>
 </main>
 <footer><p>Open source under the MIT licence. No accounts, no tracking, no uploads.</p></footer>

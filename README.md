@@ -17,11 +17,12 @@ It is for two groups of people:
 | --- | --- | --- |
 | The page | `index.html` | Check one file against rules you type in or load from a link |
 | The widget | `dist/uploadwhy.js` | One script, no dependencies, that watches a file input on your own site |
+| The PDF part | `dist/uploadwhy-pdf.js` | A second, optional script that makes scanned PDFs smaller. It contains the pdf-lib library |
 | The widget demo | `widget.html` | A working form that shows the events your page receives |
-| Sample files | `samples/` | Thirteen invented files, each with a different problem |
+| Sample files | `samples/` | Fifteen invented files, each with a different problem |
 | The docs | `docs/` | An overview and a reference for the rules, events, functions and results |
 
-Nothing here stands in for an outside service. There are no accounts, no server calls and no third-party scripts. The people and addresses in the sample files are made up.
+Nothing here stands in for an outside service. There are no accounts, no server calls and no scripts loaded from other sites. The people and addresses in the sample files are made up.
 
 ## Run it locally
 
@@ -76,10 +77,12 @@ To stop the server, press Ctrl+C in the terminal where it is running.
 | CSV in UTF-16, Windows-1252 or another encoding | Saves as UTF-8. The encoding can be changed if the guess is wrong |
 | CSV with the wrong separator | Changes it, then compares every value with the original |
 | CSV with uneven rows, missing columns or broken quotes | Explains and gives line numbers. Not changed |
-| Excel workbook renamed to `.csv` | Explains how to export it. Not converted |
+| Excel workbook (`.xlsx`) where a CSV is wanted, also when it was renamed to `.csv` | Converts one sheet to CSV. You choose the sheet if there are several |
+| Older Excel workbook (`.xls`) where a CSV is wanted | Explains how to export it. Not converted |
 | PDF or Office file with a password | Explains. Never removes or guesses a password |
 | Empty, cut-off or damaged file | Explains. Not repaired |
-| PDF over the size limit | Explains. Not compressed |
+| Scanned PDF over the size limit | Saves the pictures inside it again at lower quality, if the site has added the PDF part. Text, links and form fields are not touched |
+| Other PDF over the size limit, or a signed one | Explains. Not compressed |
 
 It also warns about CSV values that a spreadsheet may change when the file is opened and saved: leading zeros, long numbers and dates that can be read two ways.
 
@@ -97,7 +100,7 @@ The page and the widget need a current browser. They have been checked in Chrome
 
 ## Add it to an upload form
 
-Copy [`dist/uploadwhy.js`](dist/uploadwhy.js) (about 43 KB, 17 KB gzipped, no dependencies) to your site:
+Copy [`dist/uploadwhy.js`](dist/uploadwhy.js) (about 52 KB, 21 KB gzipped, no dependencies) to your site:
 
 ```html
 <script src="/js/uploadwhy.js" defer></script>
@@ -131,6 +134,27 @@ After `uploadwhy:fixed` the input also fires `input` and `change`, so existing c
 | --- | --- | --- |
 | `replace` | `true` | Put the fixed file into the input. With `false` you only get the event |
 | `showWhenOk` | `false` | Show the panel for files that pass as well |
+| `pdfScript` | none | Address of `uploadwhy-pdf.js` on your site. Give it to let people shrink PDFs, see below |
+
+### Shrinking PDFs
+
+Scanned PDFs are often too large for a form. uploadwhy can make them smaller, but only if you switch it on, because it needs a second script, [`dist/uploadwhy-pdf.js`](dist/uploadwhy-pdf.js) (about 430 KB, 180 KB gzipped). Copy it to your site with [`uploadwhy-pdf.LICENSES.txt`](dist/uploadwhy-pdf.LICENSES.txt), then say where it is:
+
+```html
+<input type="file" data-uploadwhy='{"types":["pdf"],"maxKB":500}' data-uploadwhy-pdf="/js/uploadwhy-pdf.js">
+```
+
+or `Uploadwhy.attach(input, rules, { pdfScript: '/js/uploadwhy-pdf.js' })`.
+
+The script is fetched from that address the first time someone asks to shrink a PDF, and not before. That request carries no file data. Without `pdfScript` nothing is fetched and a PDF that is too large gets advice only. You can also load the script yourself with a `<script>` tag, and then no address is needed.
+
+What it does, in order, stopping as soon as the file fits:
+
+1. Packs the file more tightly without changing any picture.
+2. Saves the JPEG pictures inside it again at lower quality.
+3. Makes those pictures smaller in pixels, down to half their size and no further.
+
+Text you can select, links, form fields and the page size stay as they are. It refuses when the PDF is signed (the signature would break), locked, has no JPEG pictures, or cannot be made small enough without becoming hard to read. Pictures in four-colour print format and pictures stored in other ways than JPEG are left alone.
 
 To do the same work without the panel, see [Using it from code](#using-it-from-code).
 
@@ -187,6 +211,8 @@ if (!diagnosis.ok && diagnosis.canFix) {
 | `encoding` | `inspect`, `diagnose`, `fixFile` | Read the CSV in this encoding instead of guessing, for example `"windows-1251"`. Give the same value to `inspect` and `fixFile` |
 | `delimiter` | `inspect`, `diagnose`, `fixFile` | Read the CSV with this separator instead of guessing: `","`, `";"`, `"\t"` or `"\|"`. Give the same value to both |
 | `mode` | `fixFile` | When the picture has a different shape from the rules: `"pad"` (default) adds a white border, `"crop"` trims the edges |
+| `sheet` | `fixFile` | Name of the workbook sheet to convert to CSV. Without it, the first sheet that is not hidden |
+| `pdfScript` | `inspect`, `fixFile` | Address of `uploadwhy-pdf.js`. Give the same value to both. Without it a PDF is not offered a fix, unless the script is already on the page |
 
 ### The diagnosis
 
@@ -209,7 +235,7 @@ Each entry in `problems` has:
 | `fix` | What fixing it will do, or `null` if it cannot be fixed here |
 | `advice` | What to do instead, or `null` |
 
-`info` has `type` (one of the names in the `types` rule, or `"unknown"`), `label`, `name`, `size` in bytes, `width`, `height`, `orientation` (the EXIF value, 1 when upright) and `animated`. Width and height are as people see the picture, after rotation, and are `undefined` when not known.
+`info` has `type` (one of the names in the `types` rule, or `"unknown"`), `label`, `name`, `size` in bytes, `width`, `height`, `orientation` (the EXIF value, 1 when upright) and `animated`. Width and height are as people see the picture, after rotation, and are `undefined` when not known. For a workbook that can be converted, `info.sheets` lists each sheet with `name` and `hidden`.
 
 For a CSV, `info.csv` has:
 
@@ -235,6 +261,7 @@ For a CSV, `info.csv` has:
 | `notes` | A list of things to know, such as lost photo details |
 | `diagnosis` | A new diagnosis of the fixed copy. Look at `diagnosis.ok`, because some problems may remain |
 | `csv` | For a converted CSV: `rowCount`, `changedCount`, and `changed` with up to 20 entries of `line`, `before` and `after`. Otherwise `null` |
+| `sheet` | For a workbook: the name of the sheet that was converted. Otherwise `null` |
 
 ### Problem codes
 
@@ -244,10 +271,10 @@ For a CSV, `info.csv` has:
 | `damaged` | error | No. The end is missing or the image cannot be opened |
 | `locked` | error | No. A password or encryption |
 | `unknown-type` | error | No |
-| `type-not-allowed` | error | Images the browser can open, if JPG, PNG or WebP is allowed |
-| `excel-as-csv` | error | No |
+| `type-not-allowed` | error | Images the browser can open, if JPG, PNG or WebP is allowed. An `.xlsx` workbook, if CSV is allowed |
+| `excel-as-csv` | error | Yes for `.xlsx`, by converting one sheet. No for the older `.xls` |
 | `wrong-extension` | error | Yes |
-| `too-large` | error | Images only |
+| `too-large` | error | Images. PDFs with JPEG pictures inside, if the PDF part is switched on |
 | `too-small` | error | Images only |
 | `wrong-dimensions` | error | Yes, if the browser can open the image |
 | `rotation` | warning | Yes, if the browser can open the image |
@@ -272,6 +299,8 @@ When a file is empty, damaged, locked or unknown, nothing in it is offered a fix
 - A very narrow size range with a fixed pixel size, such as 95 to 100 KB at exactly 600 × 400, may not be reachable. The page says so and does not pad the file.
 - "Cut off" is judged from the end markers of the format. Damage in the middle of a PDF or Office file is not found.
 - A PDF counts as locked if it is encrypted at all, even when it opens without a password.
+- Shrinking a PDF only helps when its weight is in JPEG pictures, as in a scan or a photo of a document. Pages are not removed and fonts are not touched. Print colour settings attached to a picture are dropped when it is saved again. Always open the copy and read it before you send it.
+- A workbook becomes a CSV of what is stored, not of what Excel shows. Text is copied exactly. Dates become `2025-01-31`, times `13:05:00`. Numbers lose currency signs, percent signs and thousands separators, so 12.5% is written `0.125`. A formula becomes its last calculated value. One sheet is converted at a time. The older `.xls` format, password-protected workbooks and `.xlsb` are not read.
 - The rows of a CSV over 25 MB are not checked. Files are read into memory, so very large ones can be slow on a phone.
 - A site can have rules it does not publish. A file that passes here can still be refused.
 - The interface is in English only.
@@ -281,18 +310,20 @@ When a file is empty, damaged, locked or unknown, nothing in it is offered a fix
 You need Node 22 or later, and Google Chrome for the tests.
 
 ```bash
-npm ci          # installs the two build and test tools
-npm run build   # writes dist/uploadwhy.js
+npm ci          # installs the build and test tools
+npm run build   # writes dist/uploadwhy.js and dist/uploadwhy-pdf.js
 npm test        # every test
 ```
 
-`npm test` runs four files side by side. To run one of them:
+`npm test` runs six files side by side. To run one of them:
 
 ```bash
 node --test test/core.test.mjs     # detection, rules and CSV, no browser
 node --test test/images.test.mjs   # image fixes, in Chrome
 node --test test/page.test.mjs     # the page, the docs, keyboard use and network traffic, in Chrome
 node --test test/widget.test.mjs   # the widget, in Chrome
+node --test test/xlsx.test.mjs     # Excel workbook to CSV, in Chrome
+node --test test/pdf.test.mjs      # shrinking PDFs, in Chrome
 ```
 
 There is no separate lint or type check step. The built script is committed, and the workflow in `.github/workflows/test.yml` fails if it does not match the source, so run `npm run build` before you commit.
@@ -306,14 +337,34 @@ The sample files are made by `npm run samples`. They contain no real photos or p
 | `src/diagnose.js` | Compares the file with the rules |
 | `src/csv.js` | Reads and writes CSV |
 | `src/fix.js` | Makes the fixed copy |
+| `src/xlsx.js` | Reads a sheet of an Excel workbook |
+| `src/pdf.js` | Makes a PDF smaller. Built into its own script |
 | `src/panel.js`, `src/panel-css.js` | The panel that shows the result |
 | `src/index.js` | The widget and the public functions |
 | `dist/uploadwhy.js` | The built script, made from `src/` |
+| `dist/uploadwhy-pdf.js`, `dist/uploadwhy-pdf.LICENSES.txt` | The built PDF part, and the licences of the libraries inside it |
 | `index.html`, `site.js`, `site.css` | The page |
 | `widget.html`, `widget-demo.js` | The widget demo |
 | `docs/` | The docs pages, plain HTML and CSS |
 | `samples/`, `scripts/` | The sample files and the scripts that make them, and the small local server |
 | `test/` | The tests |
+
+## Decisions made for the owner to confirm
+
+These choices were made while adding workbook conversion and PDF shrinking. Each one took the careful option. Change them if you see it differently.
+
+1. **PDF shrinking uses a library.** `dist/uploadwhy-pdf.js` contains pdf-lib 1.17.1 and the four small libraries it needs (pako, tslib, @pdf-lib/standard-fonts, @pdf-lib/upng). All are under the MIT, Zlib or 0BSD licence, and their licence texts are in `dist/uploadwhy-pdf.LICENSES.txt`. pdf-lib has had no release since 2021. It is used here only to read a PDF and write it again. Its code for putting new fonts into a PDF is left out of the build, because this tool never adds fonts. The main script still has no dependencies.
+2. **PDF shrinking is off unless a site switches it on.** The main script still makes no network requests by default. With `pdfScript`, it loads that one script from the address the site gave, and sends no file data. The page in this repo switches it on.
+3. **Pictures in a PDF never go below half their pixel size.** If that is not enough, the tool says so and does not make a copy that may be hard to read.
+4. **A signed PDF is never shrunk**, because any change breaks the signature.
+5. **A workbook can be converted only when the rules allow CSV.** Dates are written as year-month-day, numbers as stored and without their display format, formulas as their last value. Empty rows are left out and counted. A hidden sheet can be chosen but is never the default.
+6. **The older `.xls` format is not converted.** It would need a second reader for a format that is hard to read safely.
+
+Not added, and why:
+
+- **HEIC conversion in every browser.** The decoder that would be bundled, libheif, is LGPL. Whether that fits this MIT project is the owner's call.
+- **Other languages.** The wording needs a native speaker to check it.
+- **Ready-made rules for well-known forms.** Each set of rules has to be confirmed against the official page of that form first.
 
 ## Contributing
 

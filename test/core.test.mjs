@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { diagnose, outputType } from '../src/diagnose.js';
 import { sniff } from '../src/sniff.js';
 import { normalizeRules } from '../src/rules.js';
@@ -116,9 +116,13 @@ test('types the site refuses', () => {
   assert.equal(outputType('png', normalizeRules({ types: ['png'] }), true), 'png');
 });
 
-test('Excel renamed to .csv', () => {
-  const d = expectProblem(sample('contacts-excel.csv'), 'contacts.csv', CSV, 'excel-as-csv', false);
-  assert.equal(d.canFix, false);
+test('Excel renamed to .csv can be converted, older and unreadable workbooks cannot', () => {
+  const d = expectProblem(sample('contacts-excel.csv'), 'contacts.csv', CSV, 'excel-as-csv', true);
+  assert.equal(find(d, 'excel-as-csv').fix, 'Convert one sheet to CSV');
+  expectProblem(sample('contacts-excel.csv'), 'contacts.csv', CSV, 'excel-as-csv', false, { convertible: false });
+  expectProblem(sample('contacts-excel.csv'), 'contacts.xlsx', { types: ['pdf'] }, 'type-not-allowed', false);
+  const old = Buffer.concat([Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]), Buffer.alloc(100), Buffer.from('Workbook', 'utf16le')]);
+  expectProblem(new Uint8Array(old), 'contacts.csv', CSV, 'excel-as-csv', false);
   expectProblem(sample('contacts-excel.csv'), 'contacts.csv', { types: ['csv', 'xlsx'] }, 'wrong-extension', true);
 });
 
@@ -313,4 +317,43 @@ test('size search lands inside the range or says no', async () => {
   assert.equal((await searchSize(encoder(1e6), {})).q, 0.92);
   assert.equal(await searchSize(encoder(1e6, (k) => k === 1), { max: 100 }), null);
   assert.equal(await searchSize(encoder(1e6, (k) => k === 1), { min: 9e9 }), null);
+});
+
+test('the README and the docs describe workbook conversion and PDF shrinking as built', () => {
+  const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+  const readme = read('README.md'), reference = read('docs/reference.html'), overview = read('docs/index.html');
+  // The options and the attribute that switch the features on.
+  for (const name of ['pdfScript', 'data-uploadwhy-pdf', 'sheet', 'uploadwhy-pdf.LICENSES.txt']) {
+    assert.ok(readme.includes(name), `README: ${name}`);
+    assert.ok(reference.includes(name), `reference: ${name}`);
+  }
+  assert.ok(read('src/index.js').includes('dataset.uploadwhyPdf') && read('src/fix.js').includes('options.pdfScript') && read('src/fix.js').includes('options.sheet'));
+  // The sizes in the text are within a tenth of the built files.
+  const kb = (path) => readFileSync(new URL(`../${path}`, import.meta.url)).length / 1024;
+  for (const [text, where] of [[readme, 'README'], [overview, 'overview']]) {
+    const [main, pdfPart] = [...text.matchAll(/about (\d+) KB/g)].map((m) => Number(m[1]));
+    assert.ok(Math.abs(main - kb('dist/uploadwhy.js')) < kb('dist/uploadwhy.js') / 10, `${where}: main script size ${main}`);
+    assert.ok(Math.abs(pdfPart - kb('dist/uploadwhy-pdf.js')) < kb('dist/uploadwhy-pdf.js') / 10, `${where}: PDF script size ${pdfPart}`);
+  }
+  // Every library inside the PDF script has its licence next to it, and is named in the README.
+  const lock = JSON.parse(read('package-lock.json')).packages;
+  const inside = ['pdf-lib', ...Object.keys(lock['node_modules/pdf-lib'].dependencies)];
+  const licences = read('dist/uploadwhy-pdf.LICENSES.txt');
+  for (const name of inside) {
+    assert.ok(licences.includes(`${name} ${lock[`node_modules/${name}`].version} (`), `licence text for ${name}`);
+    assert.ok(readme.includes(name), `README names ${name}`);
+    assert.match(lock[`node_modules/${name}`].license, /^(MIT|0BSD|\(MIT AND Zlib\))$/);
+  }
+  // The main script stays free of libraries: nothing it is built from imports one.
+  for (const file of ['index', 'panel', 'panel-css', 'fix', 'diagnose', 'csv', 'rules', 'sniff', 'xlsx']) {
+    for (const [, from] of read(`src/${file}.js`).matchAll(/from '([^']+)'/g)) assert.ok(from.startsWith('./'), `src/${file}.js imports ${from}`);
+  }
+  assert.ok(!read('dist/uploadwhy.js').includes('PDFDocument'));
+  assert.ok(!read('dist/uploadwhy-pdf.js').includes('CMapName'), 'the font code of pdf-lib is left out of the build');
+  assert.match(readme, /## Decisions made for the owner to confirm/);
+  // Sample files: the count in the README, the list on the page, and the folder agree.
+  const samples = readdirSync(new URL('../samples/', import.meta.url)).filter((f) => !f.startsWith('.'));
+  const words = ['Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen'];
+  assert.ok(readme.includes(`${words[samples.length - 13]} invented files`), `${samples.length} sample files`);
+  for (const name of samples) assert.ok(read('site.js').includes(`'${name}'`), `site.js lists ${name}`);
 });

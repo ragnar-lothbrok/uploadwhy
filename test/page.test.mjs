@@ -8,7 +8,8 @@ test('every sample gives the expected answer on the page, with no uploads or err
   const expected = {
     'holiday.jpg': 'fixed', 'passport.jpg': 'fixed', 'iphone-photo.jpg': 'HEIC', 'sideways.jpg': 'fixed', 'signature.png': 'fixed', 'logo.jpg': 'fixed',
     'cut-off.jpg': 'end of the file is missing', 'locked.pdf': 'protected with a password', 'empty.pdf': 'is empty',
-    'contacts-europe.csv': 'fixed', 'contacts-utf16.csv': 'fixed', 'contacts-uneven.csv': 'wrong number of columns', 'contacts-excel.csv': 'really an Excel workbook',
+    'contacts-europe.csv': 'fixed', 'contacts-utf16.csv': 'fixed', 'contacts-uneven.csv': 'wrong number of columns', 'contacts-excel.csv': 'fixed',
+    'contacts-workbook.xlsx': 'fixed', 'scan.pdf': 'fixed',
   };
   await page.click('#samples-box summary');
   assert.equal(await page.locator('#samples button').count(), Object.keys(expected).length);

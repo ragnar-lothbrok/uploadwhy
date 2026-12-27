@@ -14,8 +14,9 @@ const attached = new WeakMap();
  *   uploadwhy:fixed    detail { file, original, changes, diagnosis }
  * options.replace (default true): also put the fixed file into the input and fire "change".
  * options.showWhenOk (default false): show the panel for good files too.
+ * options.pdfScript: address of uploadwhy-pdf.js. Give it to let people shrink PDFs. Nothing is loaded without it.
  */
-export function attach(input, rulesInput, { replace = true, showWhenOk = false } = {}) {
+export function attach(input, rulesInput, { replace = true, showWhenOk = false, pdfScript = null } = {}) {
   if (!(input instanceof HTMLInputElement) || input.type !== 'file') throw new Error('Uploadwhy.attach needs an <input type="file">.');
   attached.get(input)?.detach();
   const rules = rulesInput || {};
@@ -38,6 +39,7 @@ export function attach(input, rulesInput, { replace = true, showWhenOk = false }
       area.append(host);
       const panel = new Panel(host, {
         rules,
+        pdfScript,
         useLabel: 'Use the fixed copy',
         onfixed: (r) => {
           if (replace) {
@@ -82,7 +84,7 @@ export function attachAll(root = document) {
   for (const input of root.querySelectorAll('input[type=file][data-uploadwhy]')) {
     if (attached.has(input)) continue;
     try {
-      attach(input, JSON.parse(input.dataset.uploadwhy || '{}'));
+      attach(input, JSON.parse(input.dataset.uploadwhy || '{}'), { pdfScript: input.dataset.uploadwhyPdf || null });
     } catch (e) {
       console.error(`uploadwhy: this file input is not being checked, because its data-uploadwhy rules have a mistake. ${e.message}`, input);
     }

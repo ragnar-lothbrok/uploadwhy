@@ -42,7 +42,9 @@
         <tr><td>CSV in the wrong encoding</td><td>Saved as UTF-8. The guess is shown and can be changed</td></tr>
         <tr><td>CSV with the wrong separator</td><td>Changed, then every value is compared with the original</td></tr>
         <tr><td>CSV with uneven rows, missing columns or broken quotes</td><td>Explained with line numbers. Not changed</td></tr>
-        <tr><td>Excel workbook renamed to .csv</td><td>Explained. Not converted</td></tr>
+        <tr><td>Excel workbook (.xlsx) where a CSV is wanted</td><td>One sheet is converted to CSV. You choose the sheet if there are several</td></tr>
+        <tr><td>Scanned PDF over the size limit</td><td>The pictures inside it are saved again at lower quality, if the site has switched this on. Text is not touched</td></tr>
+        <tr><td>Older Excel workbook (.xls)</td><td>Explained. Not converted</td></tr>
         <tr><td>Password on a PDF or Office file</td><td>Explained. A password is never removed or guessed</td></tr>
         <tr><td>Empty, cut-off or damaged file</td><td>Explained. Not repaired</td></tr>
       </tbody>
@@ -67,10 +69,10 @@
       <li><b>Rules</b> A site's rules are a small object: allowed types, size in KB, image width and height, CSV columns, separator and encoding. A mistake in the rules is an error, not a silent skip. <code>src/rules.js</code></li>
       <li><b>Find the real type</b> The first bytes say what the file is, whatever its name. The same step finds cut-off files, passwords, image size and rotation. <code>src/sniff.js</code></li>
       <li><b>Compare with the rules</b> Each mismatch becomes a problem with a code, a plain message, and either a fix or advice. <code>src/diagnose.js</code>, <code>src/csv.js</code></li>
-      <li><b>Make a fixed copy</b> Images are redrawn with the browser's own canvas. CSV text is decoded and written again. The copy is checked against the rules once more. <code>src/fix.js</code></li>
+      <li><b>Make a fixed copy</b> Images are redrawn with the browser's own canvas. CSV text is decoded and written again. A workbook sheet is read and written as CSV. The copy is checked against the rules once more. <code>src/fix.js</code>, <code>src/xlsx.js</code></li>
       <li><b>Show it</b> A panel shows the problems, a preview, before and after, and a download. On your own site the same panel sits under your file input and hands the copy back through an event. <code>src/panel.js</code>, <code>src/index.js</code></li>
     </ol>
-    <p>All of it ships as one script of about 43 KB with no dependencies.</p>
+    <p>All of it ships as one script of about 52 KB with no dependencies. Making PDFs smaller is the one exception: it lives in a second script of about 430 KB that contains the pdf-lib library, and it is loaded only on sites that switch it on, the first time someone shrinks a PDF. See <a href="reference.html#pdf">the reference</a>.</p>
   </section>
 
   <section aria-labelledby="add">
@@ -110,7 +112,8 @@ npm test</code></pre>
       <li>The encoding of a CSV is a guess unless the file says what it is. The preview is there so you can check.</li>
       <li>HEIC photos convert only in browsers that can open them, such as Safari.</li>
       <li>Saving an image again loses a little quality, drops hidden details such as location, and keeps only the first frame of an animation.</li>
-      <li>PDFs are not compressed or repaired.</li>
+      <li>PDFs are not repaired. A PDF can be made smaller only when its weight is in JPEG pictures, as in a scan, and never when it is signed or locked.</li>
+      <li>A workbook becomes a CSV of what is stored, not of what Excel shows: dates as 2025-01-31, numbers without currency or percent signs, formulas as their last value. The older .xls format is not read.</li>
       <li>The rows of a CSV over 25 MB are not checked.</li>
       <li>A site may have rules it does not publish, so a file that passes here can still be refused.</li>
       <li>The interface is in English only.</li>

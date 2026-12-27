@@ -88,6 +88,7 @@ function readJpg(b) {
     if (m === 0x01 || (m >= 0xd0 && m <= 0xd7)) { i += 2; continue; }
     const len = u16be(b, i + 2);
     if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc && i + 9 <= b.length) {
+      out.components = b[i + 9];
       out.height = u16be(b, i + 5);
       out.width = u16be(b, i + 7);
     }
@@ -220,6 +221,9 @@ function readPdf(b) {
   for (let i = indexOfAscii(b, '/Encrypt'); i !== -1; i = indexOfAscii(b, '/Encrypt', i + 8)) {
     if (/^\/Encrypt\s*(\d+\s+\d+\s+R|<<)/.test(ascii(b, i, i + 40))) { out.locked = true; break; }
   }
+  // Scanned pages are stored as JPEG pictures. A signature covers exact bytes, so a signed file must not be rewritten.
+  out.pictures = indexOfAscii(b, '/DCTDecode') !== -1;
+  out.signed = indexOfAscii(b, '/ByteRange') !== -1;
   return out;
 }
 

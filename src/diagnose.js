@@ -32,6 +32,8 @@ export function readCsv(bytes, guess, rules, options = {}) {
  * Finds out why a file would be rejected.
  * bytes: Uint8Array, name: file name, rules: see README.
  * options: { encoding, delimiter } chosen by the person, { decodable, width, height } what the browser found when it opened the image.
+ *          { convertible } false when the browser could not read the workbook.
+ *          { pdfTool } true when the PDF part of this tool can be used to make a PDF smaller.
  */
 export function diagnose(bytes, name, rulesInput, options = {}) {
   const rules = normalizeRules(rulesInput);
@@ -113,6 +115,7 @@ export function diagnose(bytes, name, rulesInput, options = {}) {
     let fix = null, advice = null;
     if (T.image && target && canOpen) fix = `Convert it to ${target.toUpperCase()}`;
     else if (type === 'heic') advice = `This browser cannot open HEIC photos. Open this page in Safari on an iPhone, iPad or Mac, where it can be converted. Or, on a Mac, open the photo in Preview and choose File, Export, JPEG. For new iPhone photos, choose Settings, Camera, Formats, Most Compatible.`;
+    else if (type === 'xlsx' && rules.types.includes('csv') && options.convertible !== false) fix = 'Convert one sheet to CSV';
     else if (excel && rules.types.includes('csv')) advice = 'Renaming a workbook does not make it a CSV. Open it in Excel, Numbers or Google Sheets and save or download it as "CSV UTF-8". Only one sheet is saved, so check you are on the right one.';
     else if (type === 'html') advice = 'You may have saved a web page, such as a login or error page, instead of the file. Sign in to the site it came from and download it again.';
     else if (['docx', 'doc', 'pptx', 'ppt', 'xlsx', 'xls'].includes(type) && rules.types.includes('pdf')) advice = 'Open it in the app that made it and choose Export or Save as PDF.';
@@ -128,10 +131,14 @@ export function diagnose(bytes, name, rulesInput, options = {}) {
   // Size
   const lossy = T.image && target && canOpen;
   if (rules.maxKB && bytes.length > rules.maxKB * 1024) {
+    const shrink = type === 'pdf' && found.pictures && !found.signed && options.pdfTool === true;
     add('too-large', 'The file is too large', `It is ${sizeText(bytes.length)}. The limit is ${nf(rules.maxKB)} KB.`, lossy
       ? { fix: 'Compress it, and make it smaller only if needed' }
-      : { advice: type === 'pdf' ? 'Export the PDF again with a smaller file size setting, scan at a lower resolution, or split it into parts.'
-        : type === 'csv' ? 'Split it into smaller files that each keep the heading row.' : 'Save a smaller version in the app that made it.' });
+      : shrink ? { fix: 'Compress the pictures inside it' }
+        : { advice: type === 'pdf' && found.signed ? 'This PDF is digitally signed, and making it smaller would break the signature. Ask the sender for a smaller copy, or ask the site whether it can take a larger file.'
+          : type === 'pdf' && !found.pictures && options.pdfTool === true ? 'This PDF has no scanned pages or photos to compress. Export it again with a smaller file size setting, or split it into parts.'
+            : type === 'pdf' ? 'Export the PDF again with a smaller file size setting, scan at a lower resolution, or split it into parts.'
+            : type === 'csv' ? 'Split it into smaller files that each keep the heading row.' : 'Save a smaller version in the app that made it.' });
   }
   if (rules.minKB && bytes.length < rules.minKB * 1024) {
     add('too-small', 'The file is too small', `It is ${sizeText(bytes.length)}. The minimum is ${nf(rules.minKB)} KB.`, lossy

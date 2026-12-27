@@ -23,7 +23,7 @@ npm ci
 npm start
 ```
 
-Then open http://127.0.0.1:4817/. `npm ci` installs two tools, esbuild for the build and playwright-core to drive Chrome in the tests. The widget has no dependencies of its own, and it should stay that way.
+Then open http://127.0.0.1:4817/. `npm ci` installs esbuild for the build, playwright-core to drive Chrome in the tests, and pdf-lib. The widget, `dist/uploadwhy.js`, has no dependencies of its own, and it should stay that way. pdf-lib goes only into the optional PDF part, `dist/uploadwhy-pdf.js`.
 
 ## Tests
 
@@ -31,7 +31,7 @@ Then open http://127.0.0.1:4817/. `npm ci` installs two tools, esbuild for the b
 npm test
 ```
 
-That runs everything. The four files can also be run one at a time:
+That runs everything. The six files can also be run one at a time:
 
 | Command | What it covers |
 | --- | --- |
@@ -39,6 +39,8 @@ That runs everything. The four files can also be run one at a time:
 | `node --test test/images.test.mjs` | Resizing, compressing, converting and rotating images, in Chrome |
 | `node --test test/page.test.mjs` | The page with every sample, the docs pages, keyboard use, and a check that no file data leaves the browser |
 | `node --test test/widget.test.mjs` | The widget, its events and its result shapes |
+| `node --test test/xlsx.test.mjs` | Turning an Excel workbook into a CSV |
+| `node --test test/pdf.test.mjs` | Making scanned PDFs smaller, and the cases where it must refuse |
 
 Name new test files `something.test.mjs`. `test/helpers.mjs` is shared set-up, not a test.
 
@@ -51,15 +53,17 @@ Name new test files `something.test.mjs`. `test/helpers.mjs` is shared set-up, n
 | `src/diagnose.js` | Compares the file with the rules and writes the messages |
 | `src/csv.js` | Reads and writes CSV without changing any value |
 | `src/fix.js` | Makes the fixed copy |
+| `src/xlsx.js` | Reads one sheet of an Excel workbook, using only what the browser has |
+| `src/pdf.js` | Makes a PDF smaller. The only file that uses a library, and it is built into its own script |
 | `src/panel.js`, `src/index.js` | The panel, the widget and the public functions |
-| `dist/uploadwhy.js` | The built script. Never edit it by hand |
+| `dist/uploadwhy.js`, `dist/uploadwhy-pdf.js` | The built scripts. Never edit them by hand |
 | `docs/` | The docs pages, plain HTML and CSS with no build step |
 | `scripts/` | The sample makers and the local server |
 
 ## How the code is written
 
 - Plain JavaScript modules, two spaces, single quotes, semicolons. There is no linter, so follow the file you are in.
-- No dependencies in `src/`. Use what the browser already has.
+- No dependencies in `src/`, except pdf-lib in `src/pdf.js`. Use what the browser already has. Nothing that the main script imports may import a library.
 - Read the bytes. Never trust the file name or the type the browser reports.
 - Never change the original file. A fix always makes a copy.
 - If a fix could lose or change data, do not make it. Explain the problem and say what the person can do. A CSV fix must compare every value before and after.
@@ -101,5 +105,5 @@ A reviewer will check that:
 - nothing is sent over the network
 - the wording is plain
 - the README and the docs match the behaviour
-- `dist/uploadwhy.js` is rebuilt
+- `dist/` is rebuilt
 - no dependency was added to `src/`

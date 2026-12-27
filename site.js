@@ -6,6 +6,7 @@ const PRESETS = {
   picture: ['Any picture up to 500 KB', { types: ['jpg', 'png'], maxKB: 500 }],
   csv: ['Contact list (CSV)', { types: ['csv'], maxKB: 2048, csv: { columns: ['name', 'email', 'phone'], delimiter: 'comma', encoding: 'utf-8' } }],
   pdf: ['PDF document up to 2 MB', { types: ['pdf'], maxKB: 2048 }],
+  pdfsmall: ['PDF document up to 500 KB', { types: ['pdf'], maxKB: 500 }],
   own: ['My own rules', {}],
 };
 const SAMPLES = [
@@ -17,16 +18,19 @@ const SAMPLES = [
   ['logo.jpg', 'picture', 'A PNG with a .jpg name'],
   ['cut-off.jpg', 'picture', 'A download that stopped early'],
   ['locked.pdf', 'pdf', 'A PDF with a password'],
+  ['scan.pdf', 'pdfsmall', 'A scanned letter that is over the size limit'],
   ['empty.pdf', 'pdf', 'A file with nothing in it'],
   ['contacts-europe.csv', 'csv', 'Semicolons and the wrong encoding'],
   ['contacts-utf16.csv', 'csv', 'Tabs and UTF-16 text'],
   ['contacts-uneven.csv', 'csv', 'Uneven rows and a missing column'],
   ['contacts-excel.csv', 'csv', 'An Excel workbook with a .csv name'],
+  ['contacts-workbook.xlsx', 'csv', 'An Excel workbook with three sheets'],
 ];
 const TYPE_CHOICES = ['jpg', 'png', 'webp', 'heic', 'pdf', 'csv', 'xlsx', 'docx', 'txt'];
 const IMAGES = ['jpg', 'png', 'webp', 'heic'];
 const form = $('rules');
-const panel = new Uploadwhy.Panel($('panel'));
+// The PDF part is fetched from this site the first time someone shrinks a PDF.
+const panel = new Uploadwhy.Panel($('panel'), { pdfScript: 'dist/uploadwhy-pdf.js' });
 let current = null;
 
 for (const [key, [label]] of Object.entries(PRESETS)) $('preset').add(new Option(label, key));

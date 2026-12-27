@@ -23,6 +23,7 @@ legend{font-weight:600;padding:0 .3em}
 .radio input{margin-top:.35em;accent-color:var(--accent)}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13em),1fr));gap:.8em;margin:.7em 0}
 .field{display:grid;gap:.25em;font-weight:600;font-size:.92em}
+.field.one{margin:1em 0}
 select{font:inherit;font-size:16px;font-weight:400;width:100%;min-height:44px;padding:.4em .6em;border:1px solid var(--soft);border-radius:8px;background:var(--bg);color:var(--ink)}
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
 table{border-collapse:collapse;font-size:.86em;min-width:100%;font-variant-numeric:tabular-nums}

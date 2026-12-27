@@ -25,13 +25,14 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "esbuild src/index.js --bundle --minify --format=iife --global-name=Uploadwhy --target=es2022 --outfile=dist/uploadwhy.js",
+    "build": "node scripts/build.mjs",
     "samples": "node scripts/make-samples.mjs",
     "start": "node scripts/serve.mjs",
     "test": "node --test --test-concurrency=3 --test-timeout=60000 \"test/*.test.mjs\""
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
+    "pdf-lib": "1.17.1",
     "playwright-core": "^1.66.1"
   }
 }

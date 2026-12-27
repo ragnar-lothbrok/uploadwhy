@@ -91,7 +91,7 @@ test('results have the shape the README describes', async () => {
     p: ['advice', 'code', 'detail', 'fix', 'level', 'title'],
     info: ['animated', 'csv', 'height', 'label', 'name', 'orientation', 'size', 'type', 'width'],
     csv: ['delimiter', 'doubtful', 'encoding', 'fragile', 'header', 'preview', 'rowCount', 'sure'],
-    r: ['changes', 'csv', 'diagnosis', 'file', 'notes', 'original'],
+    r: ['changes', 'csv', 'diagnosis', 'file', 'notes', 'original', 'sheet'],
     rcsv: ['changed', 'changedCount', 'rowCount'],
     row: ['after', 'before', 'line'],
     refused: 'There is nothing here that can be fixed safely.',

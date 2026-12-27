@@ -1,6 +1,7 @@
 import { TYPES, extensionOf, typeForExtension, sniff } from './sniff.js';
 import { encodeUtf8, isBlank, parseCsv, writeCsv } from './csv.js';
 import { diagnose, outputType, readCsv, sizeText } from './diagnose.js';
+import { XlsxError, openWorkbook, readSheet } from './xlsx.js';
 
 /** An expected failure with a message that is safe to show. */
 export class FixError extends Error {}
@@ -129,13 +130,95 @@ export async function inspect(file, rules, options = {}) {
     throw new FixError('The browser could not read this file. It may have moved, or still be downloading from cloud storage.');
   }
   let { decodable, width, height } = options;
-  if (decodable === undefined && TYPES[sniff(bytes.subarray(0, 4096)).type].image) {
+  const type = sniff(bytes.subarray(0, 4096)).type;
+  if (decodable === undefined && TYPES[type].image) {
     const bmp = await decodeImage(new Blob([bytes]));
     decodable = !!bmp;
     if (bmp) ({ width, height } = bmp);
     bmp?.close();
   }
-  return { ...diagnose(bytes, file.name, rules, { ...options, decodable, width, height }), decodable };
+  // PDFs can be made smaller only where the site has put the PDF part of this tool on the page, or said where it is.
+  const pdfTool = !!(globalThis.UploadwhyPdf || options.pdfScript);
+  let d = diagnose(bytes, file.name, rules, { ...options, decodable, width, height, pdfTool });
+  if (d.info.type === 'xlsx' && d.problems.some((p) => p.fix === CONVERT)) {
+    // Only offer the conversion if the workbook really opens here.
+    try {
+      d.info.sheets = (await openWorkbook(bytes)).sheets.map(({ name, hidden }) => ({ name, hidden }));
+    } catch (e) {
+      if (!(e instanceof XlsxError)) throw e;
+      d = diagnose(bytes, file.name, rules, { ...options, pdfTool, convertible: false });
+    }
+  }
+  return { ...d, decodable };
+}
+
+const CONVERT = 'Convert one sheet to CSV';
+
+async function convertWorkbook(file, rules, options) {
+  let sheet;
+  try {
+    sheet = await readSheet(await openWorkbook(new Uint8Array(await file.arrayBuffer())), options.sheet);
+  } catch (e) {
+    throw e instanceof XlsxError ? new FixError(e.message) : e;
+  }
+  if (!sheet.rows.length) throw new FixError(`The sheet "${sheet.name}" is empty. Choose another sheet.`);
+  const delimiter = rules.csv.delimiter || ',';
+  // A cell that starts or ends with a space is quoted, so the space is not trimmed away by the site.
+  const rows = sheet.rows.map((cells) => ({ cells, quoted: cells.map((c) => /^\s|\s$/.test(c)), eol: '\r\n' }));
+  const text = writeCsv(rows, delimiter);
+  const plural = (n, one, many) => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;
+  const notes = ['Text cells are copied exactly, including leading zeros. Numbers are written as stored, without currency signs, percent signs or thousands separators.'];
+  if (sheet.dates) notes.push(`${plural(sheet.dates, 'date or time was', 'dates and times were')} written as year-month-day, such as 2025-01-31, and 24-hour times.`);
+  if (sheet.formulas) notes.push(`${plural(sheet.formulas, 'formula was', 'formulas were')} replaced by the value Excel last worked out.`);
+  if (sheet.errors) notes.push(`${plural(sheet.errors, 'cell holds', 'cells hold')} an Excel error such as #N/A. Check them before you upload.`);
+  if (sheet.merged) notes.push(`${plural(sheet.merged, 'group', 'groups')} of merged cells: the value is in the first cell and the others are empty.`);
+  if (sheet.dropped) notes.push(`${plural(sheet.dropped, 'empty row was', 'empty rows were')} left out.`);
+  return {
+    bytes: encodeUtf8(text, rules.csv.encoding === 'utf-8-bom'), type: 'csv', notes, sheet: sheet.name,
+    changes: [`Converted the sheet "${sheet.name}" to CSV: ${plural(sheet.rows.length, 'row', 'rows')}, ${plural(sheet.rows[0].length, 'column', 'columns')}`],
+  };
+}
+
+let pdfTool = null;
+
+function loadPdfTool(options) {
+  if (globalThis.UploadwhyPdf) return Promise.resolve(globalThis.UploadwhyPdf);
+  const src = options.pdfScript;
+  const failed = new FixError('The part of this tool that shrinks PDFs could not be loaded. Check your connection and try again.');
+  if (!src) return Promise.reject(failed);
+  pdfTool ||= new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = src;
+    script.onload = () => (globalThis.UploadwhyPdf ? resolve(globalThis.UploadwhyPdf) : reject(failed));
+    script.onerror = () => reject(failed);
+    document.head.append(script);
+  }).catch((e) => { pdfTool = null; throw e; });
+  return pdfTool;
+}
+
+const PDF_FAILURES = {
+  unreadable: 'This PDF could not be read well enough to shrink it safely. Export it again from the app that made it.',
+  'no-pictures': 'The pictures in this PDF are stored in a way that cannot be compressed here. Export it again with a smaller file size setting, or split it into parts.',
+  'not-enough': 'This PDF cannot be made small enough without making the pages hard to read. Split it into parts, or scan it again in black and white or at a lower resolution.',
+};
+
+async function shrinkPdf(file, info, rules, options) {
+  const tool = await loadPdfTool(options);
+  let r;
+  try {
+    r = await tool.shrinkPdf(new Uint8Array(await file.arrayBuffer()), { softMax: rules.maxKB * 1000, hardMax: rules.maxKB * 1024 });
+  } catch (e) {
+    if (PDF_FAILURES[e.reason]) throw new FixError(PDF_FAILURES[e.reason]);
+    throw e;
+  }
+  const pages = `${r.pages.toLocaleString('en')} ${r.pages === 1 ? 'page' : 'pages'}`;
+  const changes = [r.changed
+    ? `Saved ${r.changed === r.pictures ? (r.changed === 1 ? 'the picture' : `all ${r.changed} pictures`) : `${r.changed} of the ${r.pictures} pictures`} inside it again at lower quality${r.scale < 1 ? `, at ${Math.round(r.scale * 100)}% of the pixel size` : ''}`
+    : 'Packed the file more tightly. No picture was changed',
+  `Now ${sizeText(r.bytes.length)}, was ${sizeText(info.size)}. Still ${pages}`];
+  const notes = ['Text you can select, links and form fields were not changed.'];
+  if (r.changed) notes.push('Open the copy and check that every page is still easy to read before you upload it.');
+  return { bytes: r.bytes, type: 'pdf', changes, notes };
 }
 
 function hasTransparency(ctx, w, h) {
@@ -216,10 +299,12 @@ export async function fixFile(file, diagnosis, options = {}) {
     if (codes.includes('no-bom')) changes.push('Added the UTF-8 marker at the start');
     if (codes.includes('wrong-delimiter')) changes.push('Changed the column separator. Every value was compared and is the same');
     out = { bytes: r.bytes, type: 'csv', changes, notes: [], csv: { changed: r.changed, changedCount: r.changedCount, rowCount: r.rowCount } };
-  } else out = { bytes: file, type: info.type, changes: [], notes: ['Only the name changed. The content is the same.'] };
+  } else if (info.type === 'xlsx' && problems.some((p) => p.fix === CONVERT)) out = await convertWorkbook(file, rules, options);
+  else if (info.type === 'pdf' && codes.includes('too-large')) out = await shrinkPdf(file, info, rules, options);
+  else out = { bytes: file, type: info.type, changes: [], notes: ['Only the name changed. The content is the same.'] };
   const name = fixedName(file.name, out.type);
   if (codes.includes('wrong-extension')) out.changes.unshift(`Renamed to ${name}`);
   const fixed = new File([out.bytes], name, { type: TYPES[out.type].mime });
   const after = await inspect(fixed, rules);
-  return { file: fixed, original: file, changes: out.changes, notes: out.notes, csv: out.csv || null, diagnosis: after };
+  return { file: fixed, original: file, changes: out.changes, notes: out.notes, csv: out.csv || null, sheet: out.sheet || null, diagnosis: after };
 }

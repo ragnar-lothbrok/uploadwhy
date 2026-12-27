@@ -5,7 +5,8 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
-import { pdf, png, utf16, win1252, withOrientation, xlsx } from './bytes.mjs';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { pdf, png, utf16, win1252, withOrientation, workbook, xlsx } from './bytes.mjs';
 
 const dir = new URL('../samples/', import.meta.url).pathname;
 const save = (name, data) => { writeFileSync(join(dir, name), data); console.log(name, data.length); };
@@ -56,6 +57,35 @@ const side = Buffer.from(await page.evaluate(async (bytes) => {
 }, [...upright]));
 save('sideways.jpg', withOrientation(side, 6));
 save('cut-off.jpg', upright.subarray(0, Math.floor(upright.length * 0.6)));
+// Two pages that look like a scanned letter: paper grain, a letterhead and lines of "writing".
+const scanPage = async (seed) => Buffer.from(await page.evaluate(async (seed) => {
+  const w = 1240, h = 1754, c = new OffscreenCanvas(w, h), x = c.getContext('2d');
+  x.fillStyle = '#f4f1ea'; x.fillRect(0, 0, w, h);
+  x.fillStyle = '#2f4bc7'; x.fillRect(120, 110, 90, 90);
+  x.fillStyle = '#1d2433'; x.font = 'bold 44px sans-serif'; x.fillText('Example Housing Office', 240, 170);
+  x.font = '30px serif';
+  let s = seed;
+  const rnd = (n) => (s = (s * 1103515245 + 12345) & 0x7fffffff) % n;
+  for (let line = 0; line < 30; line++) {
+    let at = 120;
+    while (at < 1050 - (line % 7 === 6 ? 500 : 0)) { const len = 40 + rnd(120); x.fillRect(at, 330 + line * 44, len, 4 + rnd(2)); at += len + 18; }
+  }
+  x.fillText(`Page ${seed} of 2`, 560, 1680);
+  const d = x.getImageData(0, 0, w, h);
+  for (let i = 0; i < d.data.length; i += 4) { const n = rnd(31) - 15; for (let k = 0; k < 3; k++) d.data[i + k] += n; }
+  x.putImageData(d, 0, 0);
+  return [...new Uint8Array(await (await c.convertToBlob({ type: 'image/jpeg', quality: 0.9 })).arrayBuffer())];
+}, seed));
+const scan = await PDFDocument.create();
+scan.setTitle('Sample scanned letter'); scan.setProducer('uploadwhy sample maker'); scan.setCreator('uploadwhy sample maker');
+scan.setCreationDate(new Date(Date.UTC(2026, 0, 1))); scan.setModificationDate(new Date(Date.UTC(2026, 0, 1)));
+const font = await scan.embedFont(StandardFonts.Helvetica);
+for (const seed of [1, 2]) {
+  const sheet = scan.addPage([595, 842]);
+  sheet.drawImage(await scan.embedJpg(await scanPage(seed)), { x: 0, y: 0, width: 595, height: 842 });
+  sheet.drawText(`Reference EX-000${seed}`, { x: 60, y: 30, size: 9, font });
+}
+save('scan.pdf', Buffer.from(await scan.save({ useObjectStreams: false })));
 await browser.close();
 
 if (process.platform === 'darwin') {
@@ -87,3 +117,10 @@ save('contacts-europe.csv', win1252(join2(euro, ';')));
 save('contacts-utf16.csv', utf16(join2(contacts, '\t')));
 save('contacts-uneven.csv', Buffer.from('name,email,city\nZoë Müller,zoe@example.com,Köln\nJosé Peña,jose@example.com\nAnna Berg,anna@example.com,Lund,Sweden\nChloé Roux,chloe@example.com,Orléans\n'));
 save('contacts-excel.csv', xlsx(contacts));
+// 45750 is 3 April 2025 in Excel's day count.
+const dated = (rows) => rows.map((r, i) => (i ? [...r.slice(0, 4), { n: 45750 + i * 37, style: 'date' }] : r));
+save('contacts-workbook.xlsx', workbook([
+  { name: 'Contacts', rows: dated(contacts) },
+  { name: 'Old list', rows: [['name', 'city'], ['Anna Berg', 'Lund'], ['Jon Aas', 'Oslo']] },
+  { name: 'Working', hidden: true, rows: [['note'], ['Not for import']] },
+]));
