@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>uploadwhy docs: reference</title>
+<meta name="description" content="Every rule, event, function, result field and problem code in uploadwhy.">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../">uploadwhy</a>
+  <nav aria-label="Docs"><a href="./">Overview</a> <a href="reference.html" aria-current="page">Reference</a> <a href="../">Check a file</a> <a href="https://github.com/ragnar-lothbrok/uploadwhy">GitHub</a></nav>
+</header>
+<main>
+  <h1>Reference</h1>
+  <p class="lead">uploadwhy has no server and no HTTP API. What you work with is a snippet, a rules object, two events and a few functions.</p>
+  <section aria-label="On this page">
+    <ul class="toc">
+      <li><a href="#snippet">The snippet</a></li>
+      <li><a href="#rules">Rules</a></li>
+      <li><a href="#events">Events</a></li>
+      <li><a href="#functions">Functions</a></li>
+      <li><a href="#diagnosis">The diagnosis</a></li>
+      <li><a href="#fixed">The fixed copy</a></li>
+      <li><a href="#codes">Problem codes</a></li>
+      <li><a href="#link">Rules in a link</a></li>
+      <li><a href="#style">Colours and security policy</a></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="snippet">
+    <h2 id="snippet">The snippet</h2>
+    <p>Copy <a href="../dist/uploadwhy.js" download>uploadwhy.js</a> to your site and put your rules on the input as JSON.</p>
+    <pre tabindex="0"><code>&lt;script src="/js/uploadwhy.js" defer&gt;&lt;/script&gt;
+
+&lt;input type="file" id="photo"
+  data-uploadwhy='{"types":["jpg","png"],"maxKB":500,"image":{"maxWidth":2000}}'&gt;</code></pre>
+    <p>Or attach from code:</p>
+    <pre tabindex="0"><code>const watcher = Uploadwhy.attach(input, { types: ['csv'], csv: { delimiter: 'comma' } });
+watcher.detach(); // when you remove the form</code></pre>
+    <div class="scroll" tabindex="0" role="region" aria-label="Attach options">
+    <table>
+      <thead><tr><th scope="col">Option, third argument of attach</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>replace</code></td><td><code>true</code></td><td>Put the fixed file into the input. With <code>false</code> you only get the event</td></tr>
+        <tr><td><code>showWhenOk</code></td><td><code>false</code></td><td>Show the panel for files that pass as well</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>The person can ignore the panel, so nothing is blocked. Works with <code>multiple</code> inputs: each file gets its own panel.</p>
+  </section>
+
+  <section aria-labelledby="rules">
+    <h2 id="rules">Rules</h2>
+    <p>Every rule is optional.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Rules">
+    <table id="rule-table">
+      <thead><tr><th scope="col">Rule</th><th scope="col">Example</th><th scope="col">Notes</th></tr></thead>
+      <tbody>
+        <tr><td><code>types</code></td><td><code>["jpg", "pdf"]</code></td><td>Any of <code>jpg</code>, <code>png</code>, <code>webp</code>, <code>gif</code>, <code>bmp</code>, <code>tiff</code>, <code>heic</code>, <code>avif</code>, <code>svg</code>, <code>pdf</code>, <code>csv</code>, <code>txt</code>, <code>json</code>, <code>html</code>, <code>xlsx</code>, <code>xls</code>, <code>docx</code>, <code>doc</code>, <code>pptx</code>, <code>ppt</code>, <code>zip</code>, <code>mp4</code>. Leave out to accept any type</td></tr>
+        <tr><td><code>minKB</code></td><td><code>20</code></td><td>Smallest size. 1 KB is 1024 bytes</td></tr>
+        <tr><td><code>maxKB</code></td><td><code>100</code></td><td>Largest size. Fixed images are kept under 1000 bytes per KB where possible, because some sites count that way</td></tr>
+        <tr><td><code>image.width</code></td><td><code>413</code></td><td>Exact width in pixels. Wins over a range</td></tr>
+        <tr><td><code>image.height</code></td><td><code>531</code></td><td>Exact height in pixels. Wins over a range</td></tr>
+        <tr><td><code>image.minWidth</code></td><td><code>200</code></td><td>Smallest width</td></tr>
+        <tr><td><code>image.maxWidth</code></td><td><code>600</code></td><td>Largest width</td></tr>
+        <tr><td><code>image.minHeight</code></td><td><code>80</code></td><td>Smallest height</td></tr>
+        <tr><td><code>image.maxHeight</code></td><td><code>300</code></td><td>Largest height</td></tr>
+        <tr><td><code>csv.columns</code></td><td><code>["name", "email"]</code></td><td>Column names that must be present. Must match exactly. Order does not matter and extra columns are fine</td></tr>
+        <tr><td><code>csv.delimiter</code></td><td><code>"comma"</code></td><td><code>comma</code>, <code>semicolon</code>, <code>tab</code> or <code>pipe</code>. Any separator is accepted if left out</td></tr>
+        <tr><td><code>csv.encoding</code></td><td><code>"utf-8"</code></td><td><code>"utf-8"</code> (default), <code>"utf-8-bom"</code>, or <code>null</code> for any</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <h3>Mistakes in the rules</h3>
+    <p>A misspelt name, an unknown type or a minimum above the maximum is an error that says what to change.</p>
+    <ul>
+      <li><code>Uploadwhy.attach</code> and the other functions throw it.</li>
+      <li>With <code>data-uploadwhy</code> it appears only in the browser console, and that input is not checked. Open the console once after you change the rules.</li>
+      <li>On the page it is shown above the file picker.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="events">
+    <h2 id="events">Events</h2>
+    <p>Both fire on the input and bubble.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Events">
+    <table>
+      <thead><tr><th scope="col">Event</th><th scope="col">When</th><th scope="col">detail</th></tr></thead>
+      <tbody>
+        <tr><td><code>uploadwhy:checked</code></td><td>Each chosen file has been checked</td><td><code>file</code>, <code>diagnosis</code></td></tr>
+        <tr><td><code>uploadwhy:fixed</code></td><td>The person chose "Use the fixed copy"</td><td><code>file</code>, <code>original</code>, <code>changes</code>, <code>diagnosis</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <pre tabindex="0"><code>input.addEventListener('uploadwhy:fixed', (e) =&gt; {
+  const { file, original, changes, diagnosis } = e.detail;
+});</code></pre>
+    <p>After <code>uploadwhy:fixed</code> the input also fires <code>input</code> and <code>change</code>, so existing code sees the new file. Your own <code>change</code> handler runs for the first file too, before it has been checked. If you upload as soon as a file is chosen, wait for <code>uploadwhy:checked</code> and look at <code>diagnosis.ok</code>.</p>
+  </section>
+
+  <section aria-labelledby="functions">
+    <h2 id="functions">Functions</h2>
+    <p>The script adds one global, <code>Uploadwhy</code>. In a bundler or in Node, import the same names from <code>src/index.js</code>.</p>
+    <pre tabindex="0"><code>const diagnosis = await Uploadwhy.inspect(file, { types: ['jpg'], maxKB: 100 });
+if (!diagnosis.ok &amp;&amp; diagnosis.canFix) {
+  const result = await Uploadwhy.fixFile(file, diagnosis, { mode: 'crop' });
+  console.log(result.file, result.changes);
+}</code></pre>
+    <div class="scroll" tabindex="0" role="region" aria-label="Functions">
+    <table id="function-table">
+      <thead><tr><th scope="col">Name</th><th scope="col">What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>attach(input, rules, options)</code></td><td>Watches a file input. Returns <code>{ detach() }</code>. Attaching again replaces the earlier rules</td></tr>
+        <tr><td><code>attachAll(root)</code></td><td>Attaches to every <code>input[data-uploadwhy]</code> inside <code>root</code>, or the whole page. Runs once by itself when the page loads. Call it again after you add inputs later</td></tr>
+        <tr><td><code>inspect(file, rules, options)</code></td><td>Reads a <code>File</code> and resolves to a diagnosis. Also tests whether this browser can open the image</td></tr>
+        <tr><td><code>fixFile(file, diagnosis, options)</code></td><td>Resolves to a fixed copy. Needs the diagnosis from <code>inspect</code>. Rejects with an <code>Error</code> when there is nothing to fix or the limits cannot be met. The message can be shown to people</td></tr>
+        <tr><td><code>diagnose(bytes, name, rules, options)</code></td><td>The same checks on a <code>Uint8Array</code>, returned at once. The only check that works in Node. It cannot tell whether a browser can open the image</td></tr>
+        <tr><td><code>normalizeRules(rules)</code></td><td>Checks rules and returns them with every default filled in, or throws. Useful for testing your rules</td></tr>
+        <tr><td><code>Panel</code></td><td>The panel used by the page and the widget. It may change without notice, so use <code>attach</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Function options">
+    <table>
+      <thead><tr><th scope="col">Option</th><th scope="col">Used by</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>encoding</code></td><td><code>inspect</code>, <code>diagnose</code>, <code>fixFile</code></td><td>Read the CSV in this encoding instead of guessing, for example <code>"windows-1251"</code>. Give the same value to <code>inspect</code> and <code>fixFile</code></td></tr>
+        <tr><td><code>delimiter</code></td><td><code>inspect</code>, <code>diagnose</code>, <code>fixFile</code></td><td>Read the CSV with this separator instead of guessing: a comma, semicolon, tab or pipe character. Give the same value to both</td></tr>
+        <tr><td><code>mode</code></td><td><code>fixFile</code></td><td>When the picture has a different shape from the rules: <code>"pad"</code> (default) adds a white border, <code>"crop"</code> trims the edges</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="diagnosis">
+    <h2 id="diagnosis">The diagnosis</h2>
+    <div class="scroll" tabindex="0" role="region" aria-label="Diagnosis fields">
+    <table>
+      <thead><tr><th scope="col">Field</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>ok</code></td><td><code>true</code> when there are no errors. Warnings do not count</td></tr>
+        <tr><td><code>canFix</code></td><td><code>true</code> when at least one problem can be fixed. Others may remain</td></tr>
+        <tr><td><code>problems</code></td><td>A list of problems, empty for a good file</td></tr>
+        <tr><td><code>info</code></td><td>What the file is</td></tr>
+        <tr><td><code>rules</code></td><td>Your rules with the defaults filled in</td></tr>
+        <tr><td><code>decodable</code></td><td>From <code>inspect</code> only: whether the browser could open the image. <code>undefined</code> for other files</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <h3>Each problem</h3>
+    <div class="scroll" tabindex="0" role="region" aria-label="Problem fields">
+    <table>
+      <thead><tr><th scope="col">Field</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>code</code></td><td>One of the <a href="#codes">problem codes</a></td></tr>
+        <tr><td><code>level</code></td><td><code>"error"</code> or <code>"warning"</code></td></tr>
+        <tr><td><code>title</code>, <code>detail</code></td><td>Plain English text for the person</td></tr>
+        <tr><td><code>fix</code></td><td>What fixing it will do, or <code>null</code> if it cannot be fixed here</td></tr>
+        <tr><td><code>advice</code></td><td>What to do instead, or <code>null</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <h3>info</h3>
+    <div class="scroll" tabindex="0" role="region" aria-label="Info fields">
+    <table>
+      <thead><tr><th scope="col">Field</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>type</code>, <code>label</code></td><td>One of the names in the <code>types</code> rule or <code>"unknown"</code>, and the same in words</td></tr>
+        <tr><td><code>name</code>, <code>size</code></td><td>File name, and size in bytes</td></tr>
+        <tr><td><code>width</code>, <code>height</code></td><td>Pixels as people see the picture, after rotation. <code>undefined</code> when not known</td></tr>
+        <tr><td><code>orientation</code></td><td>The EXIF value, 1 when upright</td></tr>
+        <tr><td><code>animated</code></td><td><code>true</code> for an animated image</td></tr>
+        <tr><td><code>csv</code></td><td>For CSV files only, see below</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <h3>info.csv</h3>
+    <div class="scroll" tabindex="0" role="region" aria-label="CSV info fields">
+    <table>
+      <thead><tr><th scope="col">Field</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>encoding</code>, <code>delimiter</code></td><td>What was used to read it. <code>delimiter</code> is <code>null</code> for a single column</td></tr>
+        <tr><td><code>sure</code></td><td><code>false</code> when the encoding is a guess</td></tr>
+        <tr><td><code>doubtful</code></td><td><code>true</code> when the text has characters that suggest the wrong encoding</td></tr>
+        <tr><td><code>header</code>, <code>rowCount</code></td><td>Column names, and the number of rows under them</td></tr>
+        <tr><td><code>preview</code></td><td>The first six rows, including the headings</td></tr>
+        <tr><td><code>fragile</code></td><td>Values a spreadsheet may change: <code>leadingZeros</code>, <code>longNumbers</code>, <code>dates</code> and <code>shortened</code>, each with <code>count</code>, <code>example</code> and <code>line</code></td></tr>
+        <tr><td><code>uneven</code></td><td>Only when rows are uneven: up to 50 entries with <code>line</code> and <code>cells</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <h3>Example</h3>
+    <pre tabindex="0"><code>{
+  "ok": false,
+  "canFix": true,
+  "info": { "type": "jpg", "label": "JPG image", "name": "holiday.jpg",
+            "size": 848663, "width": 1800, "height": 1200,
+            "orientation": 1, "animated": false },
+  "problems": [{
+    "code": "too-large",
+    "level": "error",
+    "title": "The file is too large",
+    "detail": "It is 829 KB. The limit is 100 KB.",
+    "fix": "Compress it, and make it smaller only if needed",
+    "advice": null
+  }]
+}</code></pre>
+  </section>
+
+  <section aria-labelledby="fixed">
+    <h2 id="fixed">The fixed copy</h2>
+    <p><code>fixFile</code> resolves to this, and <code>uploadwhy:fixed</code> carries the same fields except <code>notes</code> and <code>csv</code>.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Fixed copy fields">
+    <table>
+      <thead><tr><th scope="col">Field</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>file</code></td><td>The new <code>File</code>. A changed file gets <code>-fixed</code> in its name, unless the ending changed</td></tr>
+        <tr><td><code>original</code></td><td>The file you passed in, unchanged</td></tr>
+        <tr><td><code>changes</code></td><td>A list of sentences saying what was done</td></tr>
+        <tr><td><code>notes</code></td><td>A list of things to know, such as lost photo details</td></tr>
+        <tr><td><code>diagnosis</code></td><td>A new diagnosis of the fixed copy. Look at <code>diagnosis.ok</code>, because some problems may remain</td></tr>
+        <tr><td><code>csv</code></td><td>For a converted CSV: <code>rowCount</code>, <code>changedCount</code>, and <code>changed</code> with up to 20 entries of <code>line</code>, <code>before</code> and <code>after</code>. Otherwise <code>null</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="codes">
+    <h2 id="codes">Problem codes</h2>
+    <div class="scroll" tabindex="0" role="region" aria-label="Problem codes">
+    <table id="code-table">
+      <thead><tr><th scope="col">Code</th><th scope="col">Level</th><th scope="col">Can it be fixed here?</th></tr></thead>
+      <tbody>
+        <tr><td><code>empty</code></td><td>error</td><td>No</td></tr>
+        <tr><td><code>damaged</code></td><td>error</td><td>No. The end is missing or the image cannot be opened</td></tr>
+        <tr><td><code>locked</code></td><td>error</td><td>No. A password or encryption</td></tr>
+        <tr><td><code>unknown-type</code></td><td>error</td><td>No</td></tr>
+        <tr><td><code>type-not-allowed</code></td><td>error</td><td>Images the browser can open, if JPG, PNG or WebP is allowed</td></tr>
+        <tr><td><code>excel-as-csv</code></td><td>error</td><td>No</td></tr>
+        <tr><td><code>wrong-extension</code></td><td>error</td><td>Yes</td></tr>
+        <tr><td><code>too-large</code></td><td>error</td><td>Images only</td></tr>
+        <tr><td><code>too-small</code></td><td>error</td><td>Images only</td></tr>
+        <tr><td><code>wrong-dimensions</code></td><td>error</td><td>Yes, if the browser can open the image</td></tr>
+        <tr><td><code>rotation</code></td><td>warning</td><td>Yes, if the browser can open the image</td></tr>
+        <tr><td><code>wrong-encoding</code></td><td>error</td><td>Yes</td></tr>
+        <tr><td><code>encoding-unreadable</code></td><td>error</td><td>No. Choose another encoding</td></tr>
+        <tr><td><code>has-bom</code></td><td>warning</td><td>Yes</td></tr>
+        <tr><td><code>no-bom</code></td><td>error</td><td>Yes</td></tr>
+        <tr><td><code>wrong-delimiter</code></td><td>error</td><td>Yes, unless the quotes are broken or the encoding cannot be read</td></tr>
+        <tr><td><code>bad-quotes</code></td><td>error</td><td>No</td></tr>
+        <tr><td><code>uneven-rows</code></td><td>error</td><td>No</td></tr>
+        <tr><td><code>missing-columns</code></td><td>error</td><td>No</td></tr>
+        <tr><td><code>no-rows</code></td><td>warning</td><td>No</td></tr>
+        <tr><td><code>not-checked</code></td><td>warning</td><td>No. The CSV is over 25 MB</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>When a file is empty, damaged, locked or unknown, nothing in it is offered a fix.</p>
+  </section>
+
+  <section aria-labelledby="link">
+    <h2 id="link">Rules in a link</h2>
+    <p>The page reads rules from the part of the address after <code>#rules=</code>, as JSON that has been URL-encoded. The button "Copy a link with these rules" on the page makes such a link for you. That part of an address is not sent to the server.</p>
+    <pre tabindex="0"><code>https://ragnar-lothbrok.github.io/uploadwhy/#rules=%7B%22types%22%3A%5B%22pdf%22%5D%2C%22maxKB%22%3A300%7D</code></pre>
+  </section>
+
+  <section aria-labelledby="style">
+    <h2 id="style">Colours and security policy</h2>
+    <p>The panel uses a shadow root, so your styles do not leak into it. Set any of these on the page or on a parent of the input to match your colours:</p>
+    <p><code>--uploadwhy-accent</code> <code>--uploadwhy-on-accent</code> <code>--uploadwhy-ink</code> <code>--uploadwhy-soft</code> <code>--uploadwhy-bg</code> <code>--uploadwhy-tint</code> <code>--uploadwhy-line</code> <code>--uploadwhy-good</code> <code>--uploadwhy-bad</code></p>
+    <p>With a Content Security Policy, allow <code>blob:</code> in <code>img-src</code> for the before and after previews. The script makes no network requests.</p>
+  </section>
+</main>
+<footer><p>Open source under the MIT licence. No accounts, no tracking, no uploads.</p></footer>
+</body>
+</html>

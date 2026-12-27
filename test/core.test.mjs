@@ -251,6 +251,28 @@ test('the README lists every problem code and every export', async () => {
   assert.deepEqual([...functions.matchAll(/^\| `(\w+)/gm)].map((m) => m[1]).sort(), Object.keys(api).sort());
 });
 
+test('the docs reference lists every problem code, function and rule', async () => {
+  const page = readFileSync(new URL('../docs/reference.html', import.meta.url), 'utf8');
+  const table = (id) => page.split(`<table id="${id}">`)[1].split('</table>')[0];
+  const firstCells = (id) => [...table(id).matchAll(/<tr><td><code>([\w.-]+)/g)].map((m) => m[1]).sort();
+  const source = readFileSync(new URL('../src/diagnose.js', import.meta.url), 'utf8');
+  const codes = new Set([...source.matchAll(/add\((?:[^?\n]*\? )??'([a-z-]+)'(?: : '([a-z-]+)')?/g)].flatMap((m) => [m[1], m[2]]).filter(Boolean));
+  assert.deepEqual(firstCells('code-table'), [...codes].sort());
+  assert.deepEqual(firstCells('function-table'), Object.keys(await import('../src/index.js')).sort());
+  const rules = readFileSync(new URL('../src/rules.js', import.meta.url), 'utf8');
+  const names = [...rules.matchAll(/checkNames\(\w+, \[([^\]]+)\], '(\w*)'\)/g)].flatMap((m) => m[1].split(', ').map((n) => (m[2] ? `${m[2]}.` : '') + n.slice(1, -1)));
+  assert.equal(names.length, 14);
+  assert.deepEqual(firstCells('rule-table'), names.filter((n) => n !== 'image' && n !== 'csv').sort());
+  for (const type of Object.keys((await import('../src/sniff.js')).TYPES)) if (type !== 'unknown') assert.ok(table('rule-table').includes(`<code>${type}</code>`), type);
+});
+
+test('the written pages keep to the wording rules', () => {
+  for (const f of ['README.md', 'CONTRIBUTING.md', 'docs/index.html', 'docs/reference.html']) {
+    const text = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+    assert.doesNotMatch(text, /\/Users\/|\/home\/|[\w.+-]+@[\w-]+\.[a-z]{2,}/i, f);
+  }
+});
+
 test('image plan never stretches', () => {
   const exact = { minWidth: 413, maxWidth: 413, minHeight: 531, maxHeight: 531 };
   assert.ok(needsReshape(900, 700, exact));

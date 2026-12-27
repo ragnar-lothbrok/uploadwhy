@@ -90,3 +90,26 @@ test('own rules, a rules link and a bad link', async () => {
   assert.match(await bad.textContent('#rules-error'), /could not be read/);
   await bad.close();
 });
+
+test('the docs pages load cleanly, link to each other and fit a phone', async () => {
+  const page = await open('docs/');
+  assert.match(await page.title(), /overview/);
+  await page.getByRole('link', { name: 'Reference' }).first().click();
+  await page.waitForURL(/reference\.html$/);
+  assert.equal(await page.locator('#code-table tbody tr').count(), 21);
+  for (const id of await page.locator('.toc a').evaluateAll((a) => a.map((x) => x.getAttribute('href')))) assert.equal(await page.locator(id).count(), 1, id);
+  for (const path of ['docs/', 'docs/reference.html', '', 'widget.html']) {
+    await page.goto(base + path);
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    assert.ok(wide <= 0, `${path}: page scrolls sideways by ${wide}`);
+    for (const href of await page.locator('a[href]').evaluateAll((a) => a.map((x) => x.href))) {
+      if (!href.startsWith(base)) continue;
+      assert.equal((await page.request.get(href)).status(), 200, `${path} links to ${href}`);
+    }
+  }
+  await page.getByRole('link', { name: 'Docs' }).click();
+  await page.waitForURL(/docs\/$/);
+  assert.deepEqual(page.problems, []);
+  for (const r of page.requests) assert.ok(r.url().startsWith(base), r.url());
+  await page.close();
+});

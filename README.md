@@ -1,10 +1,27 @@
 # uploadwhy
 
-Tells people why their file upload was rejected, and fixes it in the browser when that can be done safely.
+uploadwhy tells people why a site rejected their file, and fixes the file in the browser when that can be done safely.
 
-**[Open the page](https://ragnar-lothbrok.github.io/uploadwhy/)** · **[Try the widget](https://ragnar-lothbrok.github.io/uploadwhy/widget.html)**
+**[Open the page](https://ragnar-lothbrok.github.io/uploadwhy/)** · **[Try the widget](https://ragnar-lothbrok.github.io/uploadwhy/widget.html)** · **[Read the docs](https://ragnar-lothbrok.github.io/uploadwhy/docs/)**
 
-Many upload forms only say "invalid file". uploadwhy reads the bytes of the file, not just its name, and says what is wrong in plain words. Then it makes a corrected copy or explains what to do instead. Files stay in the browser. There is no server.
+Many upload forms only say "invalid file". uploadwhy reads the bytes of the file, not just its name, and says what is wrong in plain words. Then it makes a corrected copy or explains what to do instead. Files stay in the browser. There is no server and nothing is uploaded.
+
+It is for two groups of people:
+
+- **Anyone whose file was refused** by a form, such as a job application, a visa or exam portal, or a contact import. They open the page, type in what the site asks for, and choose the file.
+- **People who run an upload form.** They add one script and a short list of rules, and their visitors get an explanation and a corrected copy next to the file input.
+
+## What is in this repo
+
+| Part | Where | What it is |
+| --- | --- | --- |
+| The page | `index.html` | Check one file against rules you type in or load from a link |
+| The widget | `dist/uploadwhy.js` | One script, no dependencies, that watches a file input on your own site |
+| The widget demo | `widget.html` | A working form that shows the events your page receives |
+| Sample files | `samples/` | Thirteen invented files, each with a different problem |
+| The docs | `docs/` | An overview and a reference for the rules, events, functions and results |
+
+Nothing here stands in for an outside service. There are no accounts, no server calls and no third-party scripts. The people and addresses in the sample files are made up.
 
 ## What it finds and what it fixes
 
@@ -28,9 +45,13 @@ It also warns about CSV values that a spreadsheet may change when the file is op
 
 ## Quick start
 
-To check a file, open the page, say what the site asks for and choose the file.
+To check a file, open [the page](https://ragnar-lothbrok.github.io/uploadwhy/), say what the site asks for and choose the file. "No file to hand? Try a sample" loads one of the sample files.
 
-To run it yourself you need Node 22 or later:
+You can send people to the page with your rules filled in. Set the rules there and choose "Copy a link with these rules".
+
+### Run it on your own computer
+
+You need Node 22 or later. Nothing has to be installed to see the page, because the built script is in the repo.
 
 ```bash
 git clone https://github.com/ragnar-lothbrok/uploadwhy.git
@@ -38,9 +59,15 @@ cd uploadwhy
 npm start
 ```
 
-Then open http://127.0.0.1:4817/. There is nothing to install, because the built script is in the repo.
+Then open http://127.0.0.1:4817/. To use another port:
 
-You can send people to the page with your rules filled in. Set the rules there and choose "Copy a link with these rules".
+```bash
+PORT=4900 npm start
+```
+
+### Browsers
+
+The page and the widget need a current browser. They have been checked in Chrome on a computer and in Safari on an iPhone simulator. Firefox and Safari on a Mac have not been checked yet.
 
 ## Add it to an upload form
 
@@ -225,22 +252,47 @@ When a file is empty, damaged, locked or unknown, nothing in it is offered a fix
 
 ## Development
 
+You need Node 22 or later, and Google Chrome for the tests.
+
 ```bash
-npm ci
+npm ci          # installs the two build and test tools
 npm run build   # writes dist/uploadwhy.js
-npm test        # needs Google Chrome installed
+npm test        # every test
 ```
+
+`npm test` runs four files side by side and takes about ten seconds. To run one of them:
+
+```bash
+node --test test/core.test.mjs     # detection, rules and CSV, no browser
+node --test test/images.test.mjs   # image fixes, in Chrome
+node --test test/page.test.mjs     # the page, the docs, keyboard use and network traffic, in Chrome
+node --test test/widget.test.mjs   # the widget, in Chrome
+```
+
+There is no separate lint or type check step. The built script is committed, and the workflow in `.github/workflows/test.yml` fails if it does not match the source, so run `npm run build` before you commit.
 
 The sample files are made by `npm run samples`. They contain no real photos or people. The HEIC sample is made with a tool that comes with macOS, so on other systems the copy in the repo is kept.
 
 | Path | What is there |
 | --- | --- |
 | `src/sniff.js` | Works out the real type from the bytes |
+| `src/rules.js` | Checks the rules and fills in defaults |
 | `src/diagnose.js` | Compares the file with the rules |
 | `src/csv.js` | Reads and writes CSV |
 | `src/fix.js` | Makes the fixed copy |
-| `src/panel.js`, `src/index.js` | The panel and the widget |
+| `src/panel.js`, `src/panel-css.js` | The panel that shows the result |
+| `src/index.js` | The widget and the public functions |
+| `dist/uploadwhy.js` | The built script, made from `src/` |
+| `index.html`, `site.js`, `site.css` | The page |
+| `widget.html`, `widget-demo.js` | The widget demo |
+| `docs/` | The docs pages, plain HTML and CSS |
+| `samples/`, `scripts/` | The sample files and the scripts that make them, and the small local server |
+| `test/` | The tests |
+
+## Contributing
+
+Fixes, new checks and reports of files that are judged wrongly are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 
-MIT
+MIT. See [LICENSE](LICENSE).

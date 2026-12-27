@@ -4,9 +4,9 @@
 body{margin:0;background:var(--page);color:var(--ink);font:17px/1.55 "Avenir Next",Avenir,"Segoe UI",Roboto,sans-serif;
 --uploadwhy-ink:var(--ink);--uploadwhy-soft:var(--soft);--uploadwhy-line:var(--line);--uploadwhy-bg:var(--bg);--uploadwhy-accent:var(--accent);--uploadwhy-on-accent:var(--on-accent);--uploadwhy-bad:var(--bad);--uploadwhy-good:var(--good);--uploadwhy-tint:var(--tint)}
 header,main,footer{max-width:46rem;margin:0 auto;padding:0 1rem}
-header{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-top:.8rem;padding-bottom:.8rem}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;padding-top:.8rem;padding-bottom:.8rem}
 .brand{font-weight:700;border-bottom:2px dashed var(--accent)}
-nav{display:flex;gap:1rem}
+nav{display:flex;flex-wrap:wrap;gap:0 1rem}
 nav a{padding:.5rem 0}
 a{color:var(--accent)}
 .skip{position:absolute;left:-99rem}.skip:focus{left:1rem;top:.5rem;background:var(--bg);padding:.6rem;z-index:2}
