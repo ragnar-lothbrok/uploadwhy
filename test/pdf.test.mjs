@@ -7,14 +7,18 @@ import { base, buffer, open } from './helpers.mjs';
 import { pdf } from '../scripts/bytes.mjs';
 import { diagnose } from '../src/diagnose.js';
 
+// pdf-lib reads a JPEG from the start of the memory block behind the bytes it is given. A Buffer from Node
+// can sit anywhere inside a shared block, so each picture is handed over as a copy that starts its own block.
+const jpeg = (name, extra = []) => Uint8Array.from([...buffer(name), ...extra]);
+
 async function scanned({ pages = 3, objectStreams = false, sign = false, picture = 'holiday.jpg' } = {}) {
   const doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica);
-  const image = await doc.embedJpg(buffer(picture));
+  const image = await doc.embedJpg(jpeg(picture));
   for (let i = 1; i <= pages; i++) {
     const page = doc.addPage([595, 842]);
     // Each page gets its own copy of the picture, as a scanner would make.
-    page.drawImage(i === 1 ? image : await doc.embedJpg(Buffer.concat([buffer(picture), Buffer.from([i])])), { x: 0, y: 200, width: 595, height: 397 });
+    page.drawImage(i === 1 ? image : await doc.embedJpg(jpeg(picture, [i])), { x: 0, y: 200, width: 595, height: 397 });
     page.drawText(`Invoice 00${i}`, { x: 50, y: 100, size: 12, font });
   }
   if (sign) doc.context.register(doc.context.obj({ Type: 'Sig', ByteRange: [0, 10, 20, 30] }));
@@ -103,7 +107,7 @@ test('quality is lowered before pixel size, and only as far as needed', async ()
 test('a PDF that is only loosely packed is made smaller without touching a picture', async () => {
   const page = await open();
   const doc = await PDFDocument.create();
-  doc.addPage([595, 842]).drawImage(await doc.embedJpg(buffer('passport.jpg')), { x: 0, y: 0, width: 300, height: 233 });
+  doc.addPage([595, 842]).drawImage(await doc.embedJpg(jpeg('passport.jpg')), { x: 0, y: 0, width: 300, height: 233 });
   for (let i = 0; i < 4000; i++) doc.context.register(doc.context.obj({ Kind: 'Filler', Text: 'the same words again and again', At: i }));
   const original = Buffer.from(await doc.save({ useObjectStreams: false }));
   const r = await shrink(page, original, { maxKB: Math.round(original.length / 1024 / 2) });

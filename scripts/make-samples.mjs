@@ -82,9 +82,10 @@ scan.setCreationDate(new Date(Date.UTC(2026, 0, 1))); scan.setModificationDate(n
 const font = await scan.embedFont(StandardFonts.Helvetica);
 for (const seed of [1, 2]) {
   const sheet = scan.addPage([595, 842]);
-  sheet.drawImage(await scan.embedJpg(await scanPage(seed)), { x: 0, y: 0, width: 595, height: 842 });
+  sheet.drawImage(await scan.embedJpg(Uint8Array.from(await scanPage(seed))), { x: 0, y: 0, width: 595, height: 842 });
   sheet.drawText(`Reference EX-000${seed}`, { x: 60, y: 30, size: 9, font });
 }
+// The copies below start their own memory block, which pdf-lib needs when it reads a JPEG.
 save('scan.pdf', Buffer.from(await scan.save({ useObjectStreams: false })));
 await browser.close();
 
