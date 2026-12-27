@@ -12,12 +12,12 @@
 <body>
 <header>
   <a class="brand" href="../">uploadwhy</a>
-  <nav aria-label="Docs"><a href="./" aria-current="page">Overview</a> <a href="reference.html">Reference</a> <a href="../">Check a file</a> <a href="https://github.com/ragnar-lothbrok/uploadwhy">GitHub</a></nav>
+  <nav aria-label="Docs"><a href="./" aria-current="page">Overview</a> <a href="reference.html">Reference</a> <a href="./#run">Run it locally</a> <a href="../">Check a file</a> <a href="https://github.com/ragnar-lothbrok/uploadwhy">GitHub</a></nav>
 </header>
 <main>
   <h1>Tell people why their file was rejected</h1>
   <p class="lead">Most upload forms only say "invalid file". uploadwhy reads the file itself, explains the problem in plain words, and makes a corrected copy when that is safe. Everything happens in the browser. Nothing is uploaded.</p>
-  <p><a class="button main" href="../">Check a file</a> <a class="button" href="../widget.html">Try the widget</a> <a class="button" href="reference.html">Reference</a></p>
+  <p><a class="button main" href="../">Check a file</a> <a class="button" href="../widget.html">Try the widget</a> <a class="button" href="reference.html">Reference</a> <a class="button" href="#run">Run it locally</a></p>
 
   <section aria-labelledby="who">
     <h2 id="who">Who it is for</h2>
@@ -80,6 +80,28 @@
 &lt;input type="file" id="photo"
   data-uploadwhy='{"types":["jpg","png"],"maxKB":500}'&gt;</code></pre>
     <p>That is the whole set-up. The <a href="reference.html">reference</a> lists every rule, event, function and problem code. Keep your server checks: this helps people send the right file, it does not protect your server.</p>
+  </section>
+
+  <section aria-labelledby="run">
+    <h2 id="run">Run it locally</h2>
+    <p>You need <a href="https://nodejs.org/">Node</a> 22 or later and git. Nothing else has to be installed to see the page, because the built script is in the repo. There is no database, no sign-in and nothing to configure.</p>
+    <ol>
+      <li>Get the code.
+        <pre tabindex="0"><code>git clone https://github.com/ragnar-lothbrok/uploadwhy.git
+cd uploadwhy</code></pre></li>
+      <li>Start the local server.
+        <pre tabindex="0"><code>npm start</code></pre>
+        It prints the address it is serving: <code>http://127.0.0.1:4817/</code></li>
+      <li>Open <code>http://127.0.0.1:4817/</code> in your browser. You should see the heading "Why was my file rejected?". Choose "No file to hand? Try a sample" to load one of the sample files.</li>
+      <li>The widget demo is at <code>http://127.0.0.1:4817/widget.html</code> and the docs are at <code>http://127.0.0.1:4817/docs/</code>.</li>
+    </ol>
+    <p>If port 4817 is taken, choose another:</p>
+    <pre tabindex="0"><code>PORT=4900 npm start</code></pre>
+    <p>To run the tests you also need Google Chrome. Install the two test and build tools once, then run every test:</p>
+    <pre tabindex="0"><code>npm ci
+npm test</code></pre>
+    <p>The run usually takes under a minute and ends with a count of passed tests and <code>fail 0</code>.</p>
+    <p>To stop the server, press Ctrl+C in the terminal where it is running.</p>
   </section>
 
   <section aria-labelledby="limits">

@@ -2,7 +2,7 @@
 
 uploadwhy tells people why a site rejected their file, and fixes the file in the browser when that can be done safely.
 
-**[Open the page](https://ragnar-lothbrok.github.io/uploadwhy/)** · **[Try the widget](https://ragnar-lothbrok.github.io/uploadwhy/widget.html)** · **[Read the docs](https://ragnar-lothbrok.github.io/uploadwhy/docs/)**
+**[Open the page](https://ragnar-lothbrok.github.io/uploadwhy/)** · **[Try the widget](https://ragnar-lothbrok.github.io/uploadwhy/widget.html)** · **[Read the docs](https://ragnar-lothbrok.github.io/uploadwhy/docs/)** · **[Run it locally](#run-it-locally)**
 
 Many upload forms only say "invalid file". uploadwhy reads the bytes of the file, not just its name, and says what is wrong in plain words. Then it makes a corrected copy or explains what to do instead. Files stay in the browser. There is no server and nothing is uploaded.
 
@@ -22,6 +22,46 @@ It is for two groups of people:
 | The docs | `docs/` | An overview and a reference for the rules, events, functions and results |
 
 Nothing here stands in for an outside service. There are no accounts, no server calls and no third-party scripts. The people and addresses in the sample files are made up.
+
+## Run it locally
+
+You need [Node](https://nodejs.org/) 22 or later and git. Nothing else has to be installed to see the page, because the built script is in the repo. There is no database, no sign-in and nothing to configure.
+
+1. Get the code.
+
+   ```bash
+   git clone https://github.com/ragnar-lothbrok/uploadwhy.git
+   cd uploadwhy
+   ```
+
+2. Start the local server.
+
+   ```bash
+   npm start
+   ```
+
+   It prints the address it is serving: `http://127.0.0.1:4817/`
+
+3. Open http://127.0.0.1:4817/ in your browser. You should see the heading "Why was my file rejected?". Choose "No file to hand? Try a sample" to load one of the sample files.
+
+4. The widget demo is at http://127.0.0.1:4817/widget.html and the docs are at http://127.0.0.1:4817/docs/.
+
+If port 4817 is taken, choose another:
+
+```bash
+PORT=4900 npm start
+```
+
+To run the tests you also need Google Chrome. Install the two test and build tools once, then run every test:
+
+```bash
+npm ci
+npm test
+```
+
+The run usually takes under a minute and ends with a count of passed tests and `fail 0`.
+
+To stop the server, press Ctrl+C in the terminal where it is running.
 
 ## What it finds and what it fixes
 
@@ -49,21 +89,7 @@ To check a file, open [the page](https://ragnar-lothbrok.github.io/uploadwhy/), 
 
 You can send people to the page with your rules filled in. Set the rules there and choose "Copy a link with these rules".
 
-### Run it on your own computer
-
-You need Node 22 or later. Nothing has to be installed to see the page, because the built script is in the repo.
-
-```bash
-git clone https://github.com/ragnar-lothbrok/uploadwhy.git
-cd uploadwhy
-npm start
-```
-
-Then open http://127.0.0.1:4817/. To use another port:
-
-```bash
-PORT=4900 npm start
-```
+To run the page on your own computer, see [Run it locally](#run-it-locally).
 
 ### Browsers
 
@@ -260,7 +286,7 @@ npm run build   # writes dist/uploadwhy.js
 npm test        # every test
 ```
 
-`npm test` runs four files side by side and takes about ten seconds. To run one of them:
+`npm test` runs four files side by side. To run one of them:
 
 ```bash
 node --test test/core.test.mjs     # detection, rules and CSV, no browser

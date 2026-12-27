@@ -266,6 +266,23 @@ test('the docs reference lists every problem code, function and rule', async () 
   for (const type of Object.keys((await import('../src/sniff.js')).TYPES)) if (type !== 'unknown') assert.ok(table('rule-table').includes(`<code>${type}</code>`), type);
 });
 
+test('the README and the docs give the same steps to run it locally', () => {
+  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8').split('\n## Run it locally\n')[1].split('\n## ')[0];
+  const docs = readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8').split('<h2 id="run">Run it locally</h2>')[1].split('</section>')[0];
+  const fromReadme = [...readme.matchAll(/```bash\n([^]*?)```/g)].flatMap((m) => m[1].trim().split('\n').map((l) => l.trim()));
+  const fromDocs = [...docs.matchAll(/<pre[^>]*><code>([^]*?)<\/code>/g)].flatMap((m) => m[1].trim().split('\n'));
+  assert.deepEqual(fromDocs, fromReadme);
+  assert.deepEqual(fromReadme, ['git clone https://github.com/ragnar-lothbrok/uploadwhy.git', 'cd uploadwhy', 'npm start', 'PORT=4900 npm start', 'npm ci', 'npm test']);
+  const scripts = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).scripts;
+  assert.ok(scripts.start && scripts.test);
+  const text = (s) => s.replace(/<[^>]+>/g, '').replace(/[`*]|\[|\]\([^)]*\)/g, '').replace(/\s+/g, ' ');
+  for (const phrase of ['Node 22 or later and git', 'http://127.0.0.1:4817/widget.html', 'Why was my file rejected?', 'Google Chrome', 'fail 0', 'press Ctrl+C']) {
+    assert.ok(text(readme).includes(phrase) && text(docs).includes(phrase), phrase);
+  }
+  assert.match(readFileSync(new URL('../scripts/serve.mjs', import.meta.url), 'utf8'), /process\.env\.PORT\) \|\| 4817/);
+  assert.match(readFileSync(new URL('../index.html', import.meta.url), 'utf8'), /<h1>Why was my file rejected\?<\/h1>/);
+});
+
 test('the written pages keep to the wording rules', () => {
   for (const f of ['README.md', 'CONTRIBUTING.md', 'docs/index.html', 'docs/reference.html']) {
     const text = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
