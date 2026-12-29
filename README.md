@@ -24,6 +24,246 @@ It is for two groups of people:
 
 Nothing here stands in for an outside service. There are no accounts, no server calls and no scripts loaded from other sites. The people and addresses in the sample files are made up.
 
+## Architecture and design
+
+uploadwhy is a set of static files. There is no server of its own, no database and no account. Everything that touches a file runs in the browser of the person who chose it.
+
+### Architecture diagram
+
+```mermaid
+flowchart TB
+  subgraph host["Static file host: GitHub Pages or your own site"]
+    static["HTML, CSS, scripts and sample files"]
+  end
+
+  subgraph browser["The person's browser. No file data leaves this box"]
+    page["The page: index.html and site.js"]
+    form["Your upload form: a file input"]
+    widget["The widget: attach and attachAll"]
+    panel["The panel: problems, preview, fixed copy"]
+    checks["Checks: sniff, rules, diagnose, csv"]
+    fixes["Fixes: fix and xlsx"]
+    pdfpart["The PDF part, optional second script"]
+    chosen["The chosen file, in memory"]
+    copy["The fixed copy, in memory"]
+  end
+
+  subgraph dev["On a developer's computer and in GitHub Actions"]
+    build["Build script"]
+    server["Local server"]
+    samples["Sample maker"]
+    tests["Tests, in Node and in Chrome"]
+  end
+
+  static -- "GET, static files only" --> page
+  static -- "GET, static files only" --> form
+  static -. "GET once, only when a PDF is shrunk" .-> pdfpart
+  page --> panel
+  form --> widget
+  widget --> panel
+  chosen --> panel
+  panel --> checks
+  panel --> fixes
+  fixes --> checks
+  fixes -. "only for PDFs" .-> pdfpart
+  fixes --> copy
+  copy -- "download link" --> page
+  copy -- "put back into the file input" --> form
+  build -- "writes dist" --> static
+  samples -- "writes samples" --> static
+  server -- "serves the folder locally" --> page
+  tests -- "drive the built scripts" --> page
+```
+
+The only arrows that cross the edge of the browser point inwards, and they carry static files. Your form still sends the file to your own server when the person submits it. That step is yours and is not part of uploadwhy.
+
+| Part | What it does | Where the code is |
+| --- | --- | --- |
+| Static file host | Serves the files. GitHub Pages serves this repo from the root of `main` | `.nojekyll`, the repo root |
+| The page | Lets a person type in a site's rules, choose a file and download a fixed copy | `index.html`, `site.js`, `site.css` |
+| The widget | Watches a file input on your form, shows the panel under it, and reports through events | `src/index.js` |
+| The widget demo | A working form that shows the events | `widget.html`, `widget-demo.js` |
+| The panel | Shows the problems, the preview, the choices and the fixed copy, inside a shadow root | `src/panel.js`, `src/panel-css.js` |
+| Checks | Find the real type from the bytes, check the rules, and compare the file with them | `src/sniff.js`, `src/rules.js`, `src/diagnose.js`, `src/csv.js` |
+| Fixes | Make the fixed copy: redraw images, rewrite CSV, convert a workbook sheet, rename | `src/fix.js`, `src/xlsx.js` |
+| The PDF part | Makes a scanned PDF smaller. Built into its own script with the pdf-lib library | `src/pdf.js`, built to `dist/uploadwhy-pdf.js` |
+| Built scripts | What a site copies. Committed, and checked against the source by the workflow | `dist/` |
+| Docs pages | An overview and a reference, plain HTML | `docs/` |
+| Build script | Bundles `src/` into the two scripts and writes the licence file | `scripts/build.mjs`, `scripts/licences.mjs` |
+| Local server | Serves the folder on your own computer for `npm start` and the tests | `scripts/serve.mjs` |
+| Sample maker | Draws the invented sample files | `scripts/make-samples.mjs`, `scripts/bytes.mjs`, `samples/` |
+| Tests | Six test files, one in Node alone and five that drive Chrome | `test/` |
+| Workflow | Builds, compares `dist` with the source, and runs the tests on each push | `.github/workflows/test.yml` |
+
+### Main flows
+
+A person checks a file on the page:
+
+```mermaid
+sequenceDiagram
+  actor Person
+  participant Page as The page
+  participant Panel
+  participant Inspect as inspect and diagnose
+  participant Fix as fixFile
+
+  Person->>Page: Types in the rules and chooses a file
+  Page->>Panel: Set the rules, then check(file)
+  Panel->>Inspect: inspect(file, rules)
+  Inspect->>Inspect: Read the bytes, find the real type, compare with the rules
+  Inspect-->>Panel: Diagnosis with problems, each with a fix or advice
+  Panel-->>Person: What is wrong, in plain words
+  Person->>Panel: Make a fixed copy
+  Panel->>Fix: fixFile(file, diagnosis, options)
+  Fix->>Fix: Make a new file in memory
+  Fix->>Inspect: Check the copy against the same rules
+  Inspect-->>Fix: Diagnosis of the copy
+  Fix-->>Panel: Fixed copy, list of changes, notes
+  Panel-->>Person: Before and after, and a download link
+```
+
+A visitor chooses a file in a form that uses the widget:
+
+```mermaid
+sequenceDiagram
+  actor Visitor
+  participant Input as File input on your form
+  participant Widget as The widget
+  participant Panel
+  participant Site as Your page's own script
+
+  Visitor->>Input: Chooses a file
+  Input->>Widget: change event
+  Widget->>Panel: check(file), with the rules of this input
+  Panel-->>Widget: Diagnosis
+  Widget-->>Site: The checked event, with file and diagnosis
+  Panel-->>Visitor: The problems, shown under the input
+  Visitor->>Panel: Make a fixed copy
+  opt A PDF is being made smaller and the site gave pdfScript
+    Note over Panel: Loads the PDF script from the site, once
+  end
+  Panel-->>Visitor: The fixed copy and what changed
+  Visitor->>Panel: Use the fixed copy
+  Panel->>Widget: The fixed file
+  Widget->>Input: Replace the chosen file with the copy
+  Widget-->>Site: The fixed event, then input and change
+  Visitor->>Input: Submits the form, which is your own code
+```
+
+### Data model
+
+There is no database. The code works with a few plain objects, shown here as they are returned by `inspect`, `diagnose` and `fixFile`. The field tables are under [Using it from code](#using-it-from-code).
+
+```mermaid
+classDiagram
+  class Rules {
+    list types
+    number minKB
+    number maxKB
+    ImageRules image
+    CsvRules csv
+  }
+  class ImageRules {
+    number minWidth
+    number maxWidth
+    number minHeight
+    number maxHeight
+  }
+  class CsvRules {
+    list columns
+    string encoding
+    string delimiter
+  }
+  class Diagnosis {
+    boolean ok
+    boolean canFix
+    boolean decodable
+    list problems
+    FileInfo info
+    Rules rules
+  }
+  class Problem {
+    string code
+    string level
+    string title
+    string detail
+    string fix
+    string advice
+  }
+  class FileInfo {
+    string type
+    string label
+    string name
+    number size
+    number width
+    number height
+    number orientation
+    boolean animated
+    CsvInfo csv
+    list sheets
+  }
+  class CsvInfo {
+    string encoding
+    boolean sure
+    boolean doubtful
+    string delimiter
+    list header
+    number rowCount
+    list preview
+    object fragile
+    list uneven
+  }
+  class SheetInfo {
+    string name
+    boolean hidden
+  }
+  class FixedCopy {
+    File file
+    File original
+    list changes
+    list notes
+    object csv
+    string sheet
+    Diagnosis diagnosis
+  }
+  Rules *-- ImageRules
+  Rules *-- CsvRules
+  Diagnosis *-- "0..*" Problem
+  Diagnosis *-- FileInfo
+  Diagnosis --> Rules : the rules it was checked against
+  FileInfo o-- "0..1" CsvInfo : CSV files only
+  FileInfo o-- "0..*" SheetInfo : workbooks that can be converted
+  FixedCopy --> Diagnosis : a new diagnosis of the copy
+```
+
+Where state is kept:
+
+- **In memory only.** The chosen file, the diagnosis and the fixed copy live in the page until it is closed or another file is chosen. Nothing is written to local storage, cookies or a server.
+- **In the address.** The page can put the rules into the part of the address after `#rules=`, so a link can carry them. That part of an address is not sent to the server. It holds rules only, never anything from a file.
+- **In files.** The only file that is written is the fixed copy, and only when the person downloads it or chooses to use it in the form.
+
+File formats:
+
+| | Formats |
+| --- | --- |
+| Recognised from the bytes | JPG, PNG, WebP, GIF, BMP, TIFF, HEIC, AVIF, SVG, PDF, CSV, text, JSON, HTML, Excel and older Excel, Word and older Word, PowerPoint and older PowerPoint, ZIP, MP4 video |
+| Read in full | Images the browser can open, CSV text in UTF-8, UTF-16 and a list of older encodings such as Windows-1252, `.xlsx` workbooks, and PDFs when they are shrunk |
+| Written | JPG, PNG or WebP images, CSV in UTF-8 with or without a byte order mark, PDF, and a renamed copy of any file whose name was the only problem |
+| Rules | A plain object, written as JSON in `data-uploadwhy` and in a rules link |
+
+### Design decisions
+
+- **Everything runs in the browser.** People check passports, payslips and contact lists. A tool that never receives the file cannot leak it.
+- **The bytes decide the type, not the name.** A wrong file ending is one of the most common reasons for a refusal, so the name cannot be trusted.
+- **A fix always makes a copy.** The original file is never changed, so a bad fix costs nothing.
+- **Every copy is checked again** against the same rules before it is offered, so the panel never claims more than it did.
+- **If a fix could lose data, it is not made.** Uneven rows, broken quotes and missing columns are explained with line numbers. A CSV fix compares every value before and after.
+- **A mistake in the rules is an error.** An unknown rule name stops the widget with a message, because a rule that is silently skipped looks like a file that passed.
+- **The main script has no dependencies.** It uses what browsers already have: canvas for images, `TextDecoder` for encodings, `DecompressionStream` and `DOMParser` for workbooks.
+- **The one library sits in its own script.** PDF shrinking needs pdf-lib, so it is a second file that is loaded only where a site switches it on, and only when a PDF is shrunk.
+- **The panel lives in a shadow root.** The styles of the host site and of the panel cannot change each other.
+- **The built scripts are committed.** A site can copy one file without a build step, and the workflow fails if that file does not match the source.
+
 ## Run it locally
 
 You need [Node](https://nodejs.org/) 22 or later and git. Nothing else has to be installed to see the page, because the built script is in the repo. There is no database, no sign-in and nothing to configure.
