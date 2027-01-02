@@ -27,6 +27,8 @@ const csvTable = (rows) => h('div', { className: 'scroll', tabIndex: 0, role: 'r
   h('table', {}, h('thead', {}, h('tr', {}, (rows[0] || []).slice(0, 12).map((c) => h('th', { scope: 'col' }, c)))),
     h('tbody', {}, rows.slice(1).map((r) => h('tr', {}, r.slice(0, 12).map((c) => h('td', {}, c)))))));
 
+const SHEETS = ['csv', 'xlsx', 'xls', 'txt'];
+
 /** One panel shows one file: what is wrong, the fix, and the result. */
 export class Panel {
   constructor(host, { rules = {}, useLabel = null, onfixed = null, onchecked = null, onfailed = null, pdfScript = null } = {}) {
@@ -37,7 +39,7 @@ export class Panel {
     this.onchecked = onchecked;
     this.onfailed = onfailed;
     this.pdfScript = pdfScript;
-    this.urls = [];
+    this.urls = new Map();
     this.turn = 0;
     this.job = 0;
     const root = host.shadowRoot || host.attachShadow({ mode: 'open' });
@@ -58,13 +60,68 @@ export class Panel {
 
   freeUrls() {
     this.urls.forEach((u) => URL.revokeObjectURL(u));
-    this.urls = [];
+    this.urls.clear();
+  }
+
+  /** A picture of the file, or a drawn sheet of paper when the browser cannot show it. */
+  part(file, info, label) {
+    const sheet = () => h('span', { className: `sheet${SHEETS.includes(info.type) ? ' rows' : ''}` }, !info.size ? 'Empty' : info.type === 'unknown' ? '?' : info.type.toUpperCase());
+    const look = TYPES[info.type].image
+      ? h('img', { loading: 'lazy', src: this.url(file), alt: `${label}: ${file.name}`, onerror: (e) => e.target.replaceWith(sheet()) })
+      : sheet();
+    return h('figure', {}, look,
+      h('figcaption', {}, h('b', {}, label), ` ${sizeText(info.size)}${info.width ? `, ${info.width} × ${info.height}` : ''}`));
+  }
+
+  /** The size rule: the room the site allows, and where the file and the copy are. */
+  gauge(copy) {
+    const { info, rules: { minKB, maxKB } } = this.d;
+    if (!minKB && !maxKB) return null;
+    const kb = (x) => x.size / 1024;
+    const top = Math.max(maxKB || minKB * 2, kb(info), copy ? kb(copy) : 0) * 1.08;
+    const at = (v) => `${Math.min(100, (v / top) * 100)}%`;
+    const room = h('i', { className: 'room' });
+    room.style.left = at(minKB || 0);
+    room.style.right = maxKB ? `${100 - parseFloat(at(maxKB))}%` : '0';
+    const mark = (x, name) => { const m = h('i', { className: name }); m.style.left = at(kb(x)); return m; };
+    const limit = (v) => sizeText(v * 1024).replace('.0 ', ' ');
+    const allowed = minKB && maxKB ? `${limit(minKB)} to ${limit(maxKB)}` : maxKB ? `up to ${limit(maxKB)}` : `at least ${limit(minKB)}`;
+    return h('div', { className: 'gauge' },
+      h('div', { className: 'rule', ariaHidden: 'true' }, room, mark(info, 'mark'), copy ? mark(copy, 'mark copy') : null),
+      h('p', { className: 'sizes' }, h('span', {}, 'Allowed ', h('b', {}, allowed)), h('span', {}, 'Your file ', h('b', {}, sizeText(info.size))),
+        copy ? h('span', {}, 'Fixed copy ', h('b', {}, sizeText(copy.size))) : null));
+  }
+
+  /** The bench: the file with a numbered tag for each problem, and the fixed copy beside it. */
+  bench(r) {
+    this.freeUrls();
+    const { info, problems, canFix } = this.d;
+    const kind = (p) => (p.fix ? '' : p.level === 'warning' ? ' know' : ' hand');
+    const left = new Set(r?.diagnosis.problems.map((p) => p.code));
+    const mine = this.part(this.file, info, 'Your file');
+    if (problems.length) {
+      mine.append(h('ol', { className: 'tags', ariaLabel: 'Problems' }, problems.map((p, i) => h('li', {}, h('span', { className: `tab${kind(p)}` }, h('b', {}, String(i + 1)), p.title)))));
+    }
+    let beside = canFix ? h('div', { className: 'space' }, h('span', {}, 'The fixed copy goes here')) : null;
+    if (r) {
+      beside = this.part(r.file, r.diagnosis.info, 'Fixed copy');
+      beside.className = 'arrive';
+      const cleared = problems.map((p, i) => [p, i + 1]).filter(([p]) => p.fix && !left.has(p.code));
+      beside.append(h('ul', { className: 'cleared', ariaLabel: 'Fixed' }, cleared.map(([p, n]) => h('li', {}, h('span', { className: 'tab done' }, h('b', {}, String(n)), 'Fixed', h('span', { className: 'sr' }, `: ${p.title}`))))));
+    }
+    return h('div', { className: 'mat' }, this.gauge(r?.diagnosis.info), h('div', { className: `places${beside ? ' two' : ''}` }, mine, beside));
+  }
+
+  setBench(r) {
+    const mat = this.bench(r);
+    this.mat.replaceWith(mat);
+    this.mat = mat;
   }
 
   url(file) {
-    const u = URL.createObjectURL(file);
-    this.urls.push(u);
-    return u;
+    // The preview and the download of a copy share one address.
+    if (!this.urls.has(file)) this.urls.set(file, URL.createObjectURL(file));
+    return this.urls.get(file);
   }
 
   async check(file) {
@@ -124,22 +181,24 @@ export class Panel {
         : stuck.length ? 'Some of this can be fixed here. The rest needs you.' : 'This can be fixed here.';
     this.live.textContent = `${title}. ${next}`;
     const dims = info.width ? `, ${info.width} × ${info.height} pixels` : '';
+    this.result = h('div', { className: 'result' });
+    this.mat = this.bench();
     const box = [
       h('h3', { className: errors.length ? 'bad' : 'good' }, title),
       h('p', { className: 'meta' }, h('b', {}, info.name), ` ${TYPES[info.type].label}, ${sizeText(info.size)}${dims}`),
       h('p', {}, next),
-      problems.length ? h('ul', { className: 'problems' }, problems.map((p) => h('li', { className: p.level },
+      this.mat,
+      this.result,
+      problems.length ? h('ul', { className: 'problems' }, problems.map((p, i) => h('li', { className: p.level }, h('span', { className: 'num', ariaHidden: 'true' }, String(i + 1)), h('div', {},
         h('h4', {}, p.level === 'warning' ? h('span', { className: 'tag' }, 'Worth knowing') : null, p.title),
         h('p', {}, p.detail),
         p.fix ? h('p', { className: 'fix' }, h('b', {}, 'Fix: '), p.fix) : null,
-        p.advice ? h('p', {}, h('b', {}, 'What to do: '), p.advice) : null))) : null,
+        p.advice ? h('p', {}, h('b', {}, 'What to do: '), p.advice) : null)))) : null,
       this.shapeChoice(),
       this.sheetChoice(),
       this.csvPart(),
     ];
-    this.result = h('div', { className: 'result' });
     if (fixes.length) box.push(h('button', { className: 'main', id: 'fix', type: 'button', onclick: () => this.fix() }, 'Make a fixed copy'));
-    box.push(this.result);
     this.box.replaceChildren(...box.filter(Boolean));
   }
 
@@ -147,6 +206,7 @@ export class Panel {
   choose(change) {
     Object.assign(this.options, change);
     this.job++;
+    if (this.result.childElementCount) this.setBench();
     this.result.replaceChildren();
     this.ready();
   }
@@ -197,7 +257,7 @@ export class Panel {
         h('ul', {}, fragile.map(([k, v]) => h('li', {}, FRAGILE[k](v.count.toLocaleString('en')), ` (line ${v.line}: ${v.example})`)))) : null);
   }
 
-  async fix() {
+  async fix(quiet = false) {
     const button = this.box.querySelector('#fix');
     const { turn } = this;
     const job = ++this.job;
@@ -207,7 +267,7 @@ export class Panel {
     try {
       const r = await fixFile(this.file, this.d, { ...this.options, pdfScript: this.pdfScript });
       if (old()) return;
-      this.showResult(r);
+      this.showResult(r, quiet);
     } catch (e) {
       if (old()) return;
       this.result.replaceChildren(this.failure(e));
@@ -215,20 +275,16 @@ export class Panel {
     this.ready();
   }
 
-  showResult(r) {
+  showResult(r, quiet) {
     const left = r.diagnosis.problems.filter((p) => p.level === 'error');
-    this.freeUrls();
+    this.setBench(r);
     const href = this.url(r.file);
     const heading = h('h3', { tabIndex: -1, className: left.length ? 'bad' : 'good' }, left.length ? 'Fixed what could be fixed' : 'The fixed copy meets the rules');
-    const image = TYPES[r.diagnosis.info.type].image;
-    const figure = (file, info, label) => h('figure', {},
-      h('img', { src: file === r.file ? href : this.url(file), alt: `${label}: ${file.name}`, onerror: (e) => e.target.replaceWith(h('span', { className: 'noimg' }, 'No preview in this browser')) }),
-      h('figcaption', {}, h('b', {}, label), h('br'), `${sizeText(info.size)}${info.width ? `, ${info.width} × ${info.height}` : ''}`));
+    this.result.className = left.length ? 'result part' : 'result';
     this.result.replaceChildren(...[
       heading,
       h('ul', { className: 'changes' }, r.changes.map((c) => h('li', {}, c))),
       r.notes.map((n) => h('p', { className: 'meta' }, n)),
-      image ? h('div', { className: 'compare' }, figure(r.original, this.d.info, 'Before'), figure(r.file, r.diagnosis.info, 'After')) : null,
       r.csv ? this.csvChanges(r.csv) : null,
       r.sheet !== null && r.diagnosis.info.csv ? [h('p', {}, 'The first rows of the new file:'), csvTable(r.diagnosis.info.csv.preview)] : null,
       left.length ? h('div', { className: 'note' }, h('p', {}, h('b', {}, 'Still to do by hand')),
@@ -238,7 +294,11 @@ export class Panel {
         h('a', { className: this.useLabel ? 'second' : 'main', href, download: r.file.name }, `Download ${r.file.name}`)),
       h('p', { className: 'meta' }, 'Your original file has not been changed.'),
     ].flat().filter(Boolean));
-    heading.focus();
+    if (quiet) return;
+    heading.focus({ preventScroll: true });
+    // The bench is above the heading and shows the copy, so bring both into view.
+    this.mat.scrollIntoView({ block: 'nearest' });
+    heading.scrollIntoView({ block: 'nearest' });
   }
 
   csvChanges(csv) {

@@ -4,15 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
-<title>uploadwhy docs: overview</title>
-<meta name="description" content="What uploadwhy is, who it is for, what it checks and fixes, and how the parts fit together.">
+<title>File upload error checker: overview and setup | uploadwhy</title>
+<meta name="description" content="What uploadwhy checks in photos, PDFs and CSV files, what it can fix in the browser, what it leaves alone, and how to add it to a form or run it locally.">
+<link rel="canonical" href="https://ragnar-lothbrok.github.io/uploadwhy/docs/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="uploadwhy">
+<meta property="og:title" content="File upload error checker: overview and setup | uploadwhy">
+<meta property="og:description" content="What uploadwhy checks in photos, PDFs and CSV files, what it can fix in the browser, what it leaves alone, and how to add it to a form or run it locally.">
+<meta property="og:url" content="https://ragnar-lothbrok.github.io/uploadwhy/docs/">
+<meta property="og:image" content="https://ragnar-lothbrok.github.io/uploadwhy/docs/images/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A photo on a green repair mat with two numbered fault tags, and the fixed copy beside it">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="File upload error checker: overview and setup | uploadwhy">
+<meta name="twitter:description" content="What uploadwhy checks in photos, PDFs and CSV files, what it can fix in the browser, what it leaves alone, and how to add it to a form or run it locally.">
+<meta name="twitter:image" content="https://ragnar-lothbrok.github.io/uploadwhy/docs/images/preview.png">
+<meta name="theme-color" content="#14584a">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../theme.css">
 <link rel="stylesheet" href="docs.css">
 </head>
 <body>
-<header>
+<header class="top">
   <a class="brand" href="../">uploadwhy</a>
-  <nav aria-label="Docs"><a href="./" aria-current="page">Overview</a> <a href="reference.html">Reference</a> <a href="./#run">Run it locally</a> <a href="../">Check a file</a> <a href="https://github.com/ragnar-lothbrok/uploadwhy">GitHub</a></nav>
+  <nav aria-label="Docs"><a href="./" aria-current="page">Overview</a> <a href="reference.html">Reference</a> <a href="./#run">Run it locally</a> <a href="../">Check a file</a> <a href="https://github.com/ragnar-lothbrok/uploadwhy">GitHub</a> <label class="lamp"><input id="lamp" type="checkbox" role="switch" autocomplete="off">Switch light and dark</label></nav>
 </header>
 <main>
   <h1>Tell people why their file was rejected</h1>
@@ -72,7 +88,7 @@
       <li><b>Make a fixed copy</b> Images are redrawn with the browser's own canvas. CSV text is decoded and written again. A workbook sheet is read and written as CSV. The copy is checked against the rules once more. <code>src/fix.js</code>, <code>src/xlsx.js</code></li>
       <li><b>Show it</b> A panel shows the problems, a preview, before and after, and a download. On your own site the same panel sits under your file input and hands the copy back through an event. <code>src/panel.js</code>, <code>src/index.js</code></li>
     </ol>
-    <p>All of it ships as one script of about 53 KB with no dependencies. Making PDFs smaller is the one exception: it lives in a second script of about 430 KB that contains the pdf-lib library, and it is loaded only on sites that switch it on, the first time someone shrinks a PDF. See <a href="reference.html#pdf">the reference</a>.</p>
+    <p>All of it ships as one script of about 59 KB with no dependencies. Making PDFs smaller is the one exception: it lives in a second script of about 430 KB that contains the pdf-lib library, and it is loaded only on sites that switch it on, the first time someone shrinks a PDF. See <a href="reference.html#pdf">the reference</a>.</p>
     <figure><img src="diagrams/architecture.svg" width="1180" height="700" alt="The static host sends files to the browser. In the browser, the page or your form passes the chosen file to the panel, which uses the checks and the fixes. No file data leaves the browser."><figcaption>The parts, and what talks to what</figcaption></figure>
     <figure><img src="diagrams/file-flow.svg" width="1180" height="480" alt="The bytes are read, compared with the rules, and a safe fix leads to a copy that is checked again. Everything else is explained."><figcaption>What happens to a file</figcaption></figure>
     <p>More diagrams, the data model and the design decisions are in the <a href="https://github.com/ragnar-lothbrok/uploadwhy#architecture-and-design">Architecture and design</a> part of the README. The <a href="diagrams/uploadwhy.drawio" download>draw.io file</a> has all of them in an editable form.</p>

@@ -4,10 +4,10 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const COLOURS = {
-  page: ['#dbe6ff', '#2f4bc7'], work: ['#dff3e6', '#1f7a45'], file: ['#fff1d1', '#a86a00'],
-  other: ['#eceef3', '#5b6478'], stop: ['#fde3e0', '#b3362b'], group: ['none', '#8b93a7'],
+  page: ['#d3ebe4', '#0e5a49'], work: ['#e9eed9', '#55702a'], file: ['#fdeeb9', '#8f6a00'],
+  other: ['#e8ecea', '#5a6a64'], stop: ['#fbdcd6', '#a92a1c'], group: ['none', '#82928c'],
 };
-const INK = '#1d2433';
+const INK = '#12221e';
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** The objects the code works with. A test compares these names with what the code returns. */
@@ -159,13 +159,13 @@ const labelOf = (d, arrow) => {
 export function toSvg(d) {
   const out = [];
   const text = (x, y, s, { size = 13, bold = false, anchor = 'middle', colour = INK } = {}) => out.push(`<text x="${x}" y="${y}" font-size="${size}"${bold ? ' font-weight="700"' : ''} text-anchor="${anchor}" fill="${colour}">${esc(s)}</text>`);
-  const line = (p, dashed, arrow = true) => out.push(`<polyline points="${p.map((q) => q.join(',')).join(' ')}" fill="none" stroke="#4a5266" stroke-width="1.5"${dashed ? ' stroke-dasharray="6 4"' : ''}${arrow ? ' marker-end="url(#tip)"' : ''}/>`);
+  const line = (p, dashed, arrow = true) => out.push(`<polyline points="${p.map((q) => q.join(',')).join(' ')}" fill="none" stroke="#3c4d47" stroke-width="1.5"${dashed ? ' stroke-dasharray="6 4"' : ''}${arrow ? ' marker-end="url(#tip)"' : ''}/>`);
   text(20, 32, d.title, { size: 19, bold: true, anchor: 'start' });
   for (const [id, kind, x, y, w, h, title, ...lines] of d.boxes) {
     const [fill, stroke] = COLOURS[kind.split(' ').pop()];
     if (kind === 'group') {
       out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="none" stroke="${stroke}" stroke-width="1.5" stroke-dasharray="7 5"/>`);
-      text(x + 14, y + 24, title, { bold: true, anchor: 'start', colour: '#4a5266' });
+      text(x + 14, y + 24, title, { bold: true, anchor: 'start', colour: '#3c4d47' });
       continue;
     }
     out.push(kind.startsWith('ask')
@@ -194,10 +194,10 @@ export function toSvg(d) {
   for (const l of labels.filter(Boolean)) {
     const w = l[0].length * 5.7 + 6, left = l[3] === 'left';
     out.push(`<rect x="${left ? l[1] - 3 : l[1] - w / 2}" y="${l[2] - 12}" width="${w}" height="16" fill="#fff"/>`);
-    text(l[1], l[2], l[0], { size: 12, anchor: left ? 'start' : 'middle', colour: '#333b4f' });
+    text(l[1], l[2], l[0], { size: 12, anchor: left ? 'start' : 'middle', colour: '#12221e' });
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${d.w} ${d.h}" width="${d.w}" height="${d.h}" role="img" aria-label="${esc(d.title)}" font-family="Helvetica, Arial, sans-serif">
-<defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#4a5266"/></marker></defs>
+<defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3c4d47"/></marker></defs>
 <rect width="100%" height="100%" fill="#fff"/>
 ${out.join('\n')}
 </svg>
@@ -209,8 +209,8 @@ export function toDrawio(diagrams) {
     const cells = [];
     let n = 2;
     const cell = (id, value, style, x, y, w, h) => cells.push(`<mxCell id="${id}" value="${esc(value)}" style="${style}" vertex="1" parent="1"><mxGeometry x="${x}" y="${y}" width="${w}" height="${h}" as="geometry"/></mxCell>`);
-    const label = ([text, x, y, align]) => cell(`n${n++}`, text, `text;html=0;align=${align};verticalAlign=middle;fontSize=12;fontColor=#333b4f;labelBackgroundColor=#ffffff;`, align === 'left' ? x : x - text.length * 3.5 - 4, y - 13, text.length * 7 + 8, 18);
-    const arrowStyle = (dashed, tip = true) => `html=1;strokeColor=#4a5266;strokeWidth=1.5;rounded=0;${dashed ? 'dashed=1;' : ''}endArrow=${tip ? 'block;endFill=1' : 'none'};`;
+    const label = ([text, x, y, align]) => cell(`n${n++}`, text, `text;html=0;align=${align};verticalAlign=middle;fontSize=12;fontColor=#12221e;labelBackgroundColor=#ffffff;`, align === 'left' ? x : x - text.length * 3.5 - 4, y - 13, text.length * 7 + 8, 18);
+    const arrowStyle = (dashed, tip = true) => `html=1;strokeColor=#3c4d47;strokeWidth=1.5;rounded=0;${dashed ? 'dashed=1;' : ''}endArrow=${tip ? 'block;endFill=1' : 'none'};`;
     const points = (p) => (p.length ? `<Array as="points">${p.map(([x, y]) => `<mxPoint x="${x}" y="${y}"/>`).join('')}</Array>` : '');
     cell('title', d.title, `text;html=0;align=left;verticalAlign=middle;fontSize=19;fontStyle=1;fontColor=${INK};`, 20, 12, 700, 30);
     for (const [id, kind, x, y, w, h, title, ...lines] of d.boxes) {

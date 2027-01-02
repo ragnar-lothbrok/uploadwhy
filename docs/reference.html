@@ -4,19 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
-<title>uploadwhy docs: reference</title>
-<meta name="description" content="Every rule, event, function, result field and problem code in uploadwhy.">
+<title>File upload validation rules and events | uploadwhy</title>
+<meta name="description" content="Reference for checking uploads in the browser: every rule for type, size, pixels and CSV columns, plus the events, functions, results and problem codes.">
+<link rel="canonical" href="https://ragnar-lothbrok.github.io/uploadwhy/docs/reference.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="uploadwhy">
+<meta property="og:title" content="File upload validation rules and events | uploadwhy">
+<meta property="og:description" content="Reference for checking uploads in the browser: every rule for type, size, pixels and CSV columns, plus the events, functions, results and problem codes.">
+<meta property="og:url" content="https://ragnar-lothbrok.github.io/uploadwhy/docs/reference.html">
+<meta property="og:image" content="https://ragnar-lothbrok.github.io/uploadwhy/docs/images/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A photo on a green repair mat with two numbered fault tags, and the fixed copy beside it">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="File upload validation rules and events | uploadwhy">
+<meta name="twitter:description" content="Reference for checking uploads in the browser: every rule for type, size, pixels and CSV columns, plus the events, functions, results and problem codes.">
+<meta name="twitter:image" content="https://ragnar-lothbrok.github.io/uploadwhy/docs/images/preview.png">
+<meta name="theme-color" content="#14584a">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../theme.css">
 <link rel="stylesheet" href="docs.css">
 </head>
 <body>
-<header>
+<header class="top">
   <a class="brand" href="../">uploadwhy</a>
-  <nav aria-label="Docs"><a href="./">Overview</a> <a href="reference.html" aria-current="page">Reference</a> <a href="./#run">Run it locally</a> <a href="../">Check a file</a> <a href="https://github.com/ragnar-lothbrok/uploadwhy">GitHub</a></nav>
+  <nav aria-label="Docs"><a href="./">Overview</a> <a href="reference.html" aria-current="page">Reference</a> <a href="./#run">Run it locally</a> <a href="../">Check a file</a> <a href="https://github.com/ragnar-lothbrok/uploadwhy">GitHub</a> <label class="lamp"><input id="lamp" type="checkbox" role="switch" autocomplete="off">Switch light and dark</label></nav>
 </header>
 <main>
   <h1>Reference</h1>
-  <p class="lead">uploadwhy has no server and no HTTP API. What you work with is a snippet, a rules object, two events and a few functions.</p>
+  <p class="lead">uploadwhy has no server and no HTTP API. What you work with is a snippet, a rules object, three events and a few functions.</p>
   <section aria-label="On this page">
     <ul class="toc">
       <li><a href="#snippet">The snippet</a></li>
@@ -315,8 +331,9 @@ if (!diagnosis.ok &amp;&amp; diagnosis.canFix) {
   <section aria-labelledby="style">
     <h2 id="style">Colours and security policy</h2>
     <p>The panel uses a shadow root, so your styles do not leak into it. Set any of these on the page or on a parent of the input to match your colours:</p>
-    <p><code>--uploadwhy-accent</code> <code>--uploadwhy-on-accent</code> <code>--uploadwhy-ink</code> <code>--uploadwhy-soft</code> <code>--uploadwhy-bg</code> <code>--uploadwhy-tint</code> <code>--uploadwhy-line</code> <code>--uploadwhy-good</code> <code>--uploadwhy-bad</code></p>
-    <p>With a Content Security Policy, allow <code>blob:</code> in <code>img-src</code> for the before and after previews. The script makes no network requests, unless you give it <code>pdfScript</code>. Then it loads that one script, so its address must be allowed by <code>script-src</code>.</p>
+    <p><code>--uploadwhy-accent</code> <code>--uploadwhy-on-accent</code> <code>--uploadwhy-ink</code> <code>--uploadwhy-soft</code> <code>--uploadwhy-bg</code> <code>--uploadwhy-tint</code> <code>--uploadwhy-line</code> <code>--uploadwhy-good</code> <code>--uploadwhy-bad</code> <code>--uploadwhy-mat</code> <code>--uploadwhy-mat-line</code> <code>--uploadwhy-on-mat</code> <code>--uploadwhy-tag</code> <code>--uploadwhy-on-tag</code></p>
+    <p>Colours you do not set follow the <code>color-scheme</code> of your page, so the panel is dark on a dark page that says so. Without a <code>color-scheme</code> it is light.</p>
+    <p>With a Content Security Policy, allow <code>blob:</code> in <code>img-src</code> for the pictures of your file and the fixed copy. The script makes no network requests, unless you give it <code>pdfScript</code>. Then it loads that one script, so its address must be allowed by <code>script-src</code>.</p>
   </section>
 </main>
 <footer><p>Open source under the MIT licence. No accounts, no tracking, no uploads.</p></footer>

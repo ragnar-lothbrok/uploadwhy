@@ -135,7 +135,7 @@ test('on the page: pick a sheet, see the first rows, download the CSV', async ()
   const page = await open();
   await page.click('#samples-box summary');
   await page.locator('#samples button', { hasText: 'contacts-workbook.xlsx' }).click();
-  await page.locator('#fix').waitFor();
+  await page.locator('#panel .meta b', { hasText: 'contacts-workbook.xlsx' }).waitFor();
   assert.deepEqual(await page.locator('#sheet option').allTextContents(), ['Contacts', 'Old list', 'Working (hidden)']);
   await page.locator('#fix').click();
   await page.locator('#panel a[download]').waitFor();

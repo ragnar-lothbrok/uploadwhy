@@ -1,89 +1,89 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 700" width="1180" height="700" role="img" aria-label="uploadwhy: the parts, and what talks to what" font-family="Helvetica, Arial, sans-serif">
-<defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#4a5266"/></marker></defs>
+<defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3c4d47"/></marker></defs>
 <rect width="100%" height="100%" fill="#fff"/>
-<text x="20" y="32" font-size="19" font-weight="700" text-anchor="start" fill="#1d2433">uploadwhy: the parts, and what talks to what</text>
-<rect x="20" y="60" width="190" height="410" rx="12" fill="none" stroke="#8b93a7" stroke-width="1.5" stroke-dasharray="7 5"/>
-<text x="34" y="84" font-size="13" font-weight="700" text-anchor="start" fill="#4a5266">Static file host</text>
-<rect x="300" y="60" width="860" height="410" rx="12" fill="none" stroke="#8b93a7" stroke-width="1.5" stroke-dasharray="7 5"/>
-<text x="314" y="84" font-size="13" font-weight="700" text-anchor="start" fill="#4a5266">The browser of the person. No file data leaves this box</text>
-<rect x="300" y="550" width="860" height="130" rx="12" fill="none" stroke="#8b93a7" stroke-width="1.5" stroke-dasharray="7 5"/>
-<text x="314" y="574" font-size="13" font-weight="700" text-anchor="start" fill="#4a5266">On a developer's computer and in GitHub Actions</text>
-<rect x="35" y="190" width="160" height="130" rx="8" fill="#eceef3" stroke="#5b6478" stroke-width="1.5"/>
-<text x="115" y="226" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">Static files</text>
-<text x="115" y="243" font-size="13" text-anchor="middle" fill="#1d2433">GitHub Pages or</text>
-<text x="115" y="260" font-size="13" text-anchor="middle" fill="#1d2433">your own site</text>
-<text x="115" y="277" font-size="13" text-anchor="middle" fill="#1d2433">HTML, CSS, scripts</text>
-<text x="115" y="294" font-size="13" text-anchor="middle" fill="#1d2433">and samples</text>
-<rect x="335" y="105" width="190" height="80" rx="8" fill="#dbe6ff" stroke="#2f4bc7" stroke-width="1.5"/>
-<text x="430" y="141.5" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">The page</text>
-<text x="430" y="158.5" font-size="13" text-anchor="middle" fill="#1d2433">index.html, site.js</text>
-<rect x="335" y="240" width="190" height="70" rx="8" fill="#dbe6ff" stroke="#2f4bc7" stroke-width="1.5"/>
-<text x="430" y="271.5" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">Your upload form</text>
-<text x="430" y="288.5" font-size="13" text-anchor="middle" fill="#1d2433">a file input</text>
-<rect x="335" y="365" width="190" height="70" rx="8" fill="#dbe6ff" stroke="#2f4bc7" stroke-width="1.5"/>
-<text x="430" y="396.5" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">The widget</text>
-<text x="430" y="413.5" font-size="13" text-anchor="middle" fill="#1d2433">src/index.js</text>
-<rect x="615" y="105" width="190" height="60" rx="8" fill="#fff1d1" stroke="#a86a00" stroke-width="1.5"/>
-<text x="710" y="131.5" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">The chosen file</text>
-<text x="710" y="148.5" font-size="13" text-anchor="middle" fill="#1d2433">in memory, never changed</text>
-<rect x="615" y="230" width="190" height="90" rx="8" fill="#dbe6ff" stroke="#2f4bc7" stroke-width="1.5"/>
-<text x="710" y="263" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">The panel</text>
-<text x="710" y="280" font-size="13" text-anchor="middle" fill="#1d2433">problems, preview, result</text>
-<text x="710" y="297" font-size="13" text-anchor="middle" fill="#1d2433">src/panel.js</text>
-<rect x="615" y="380" width="190" height="55" rx="8" fill="#fff1d1" stroke="#a86a00" stroke-width="1.5"/>
-<text x="710" y="404" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">The fixed copy</text>
-<text x="710" y="421" font-size="13" text-anchor="middle" fill="#1d2433">in memory</text>
-<rect x="935" y="105" width="200" height="90" rx="8" fill="#dff3e6" stroke="#1f7a45" stroke-width="1.5"/>
-<text x="1035" y="138" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">Checks</text>
-<text x="1035" y="155" font-size="13" text-anchor="middle" fill="#1d2433">sniff, rules,</text>
-<text x="1035" y="172" font-size="13" text-anchor="middle" fill="#1d2433">diagnose, csv</text>
-<rect x="935" y="240" width="200" height="80" rx="8" fill="#dff3e6" stroke="#1f7a45" stroke-width="1.5"/>
-<text x="1035" y="276.5" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">Fixes</text>
-<text x="1035" y="293.5" font-size="13" text-anchor="middle" fill="#1d2433">fix, xlsx</text>
-<rect x="935" y="380" width="200" height="55" rx="8" fill="#dff3e6" stroke="#1f7a45" stroke-width="1.5"/>
-<text x="1035" y="404" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">The PDF part, optional</text>
-<text x="1035" y="421" font-size="13" text-anchor="middle" fill="#1d2433">pdf-lib, its own script</text>
-<rect x="320" y="590" width="190" height="70" rx="8" fill="#eceef3" stroke="#5b6478" stroke-width="1.5"/>
-<text x="415" y="621.5" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">Build</text>
-<text x="415" y="638.5" font-size="13" text-anchor="middle" fill="#1d2433">scripts/build.mjs</text>
-<rect x="530" y="590" width="190" height="70" rx="8" fill="#eceef3" stroke="#5b6478" stroke-width="1.5"/>
-<text x="625" y="621.5" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">Sample maker</text>
-<text x="625" y="638.5" font-size="13" text-anchor="middle" fill="#1d2433">scripts/make-samples.mjs</text>
-<rect x="740" y="590" width="190" height="70" rx="8" fill="#eceef3" stroke="#5b6478" stroke-width="1.5"/>
-<text x="835" y="621.5" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">Local server</text>
-<text x="835" y="638.5" font-size="13" text-anchor="middle" fill="#1d2433">scripts/serve.mjs</text>
-<rect x="950" y="590" width="190" height="70" rx="8" fill="#eceef3" stroke="#5b6478" stroke-width="1.5"/>
-<text x="1045" y="621.5" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">Tests</text>
-<text x="1045" y="638.5" font-size="13" text-anchor="middle" fill="#1d2433">in Node and in Chrome</text>
-<polyline points="195,255 300,255.98" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="155,320 155,505 1035,505 1035,435" fill="none" stroke="#4a5266" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#tip)"/>
-<polyline points="300,615 83,615 83,320" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="525,145 570,145 570,252.5 615,252.5" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="430,310 430,365" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="525,400 570,400 570,297.5 615,297.5" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="710,165 710,230" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="805,257 870,257 870,150 935,150" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="805,284 935,284" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="1035,240 1035,195" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="1035,320 1035,380" fill="none" stroke="#4a5266" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#tip)"/>
-<polyline points="710,320 710,380" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="710,435 710,455 318,455 318,275 335,275" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
+<text x="20" y="32" font-size="19" font-weight="700" text-anchor="start" fill="#12221e">uploadwhy: the parts, and what talks to what</text>
+<rect x="20" y="60" width="190" height="410" rx="12" fill="none" stroke="#82928c" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="34" y="84" font-size="13" font-weight="700" text-anchor="start" fill="#3c4d47">Static file host</text>
+<rect x="300" y="60" width="860" height="410" rx="12" fill="none" stroke="#82928c" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="314" y="84" font-size="13" font-weight="700" text-anchor="start" fill="#3c4d47">The browser of the person. No file data leaves this box</text>
+<rect x="300" y="550" width="860" height="130" rx="12" fill="none" stroke="#82928c" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="314" y="574" font-size="13" font-weight="700" text-anchor="start" fill="#3c4d47">On a developer's computer and in GitHub Actions</text>
+<rect x="35" y="190" width="160" height="130" rx="8" fill="#e8ecea" stroke="#5a6a64" stroke-width="1.5"/>
+<text x="115" y="226" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">Static files</text>
+<text x="115" y="243" font-size="13" text-anchor="middle" fill="#12221e">GitHub Pages or</text>
+<text x="115" y="260" font-size="13" text-anchor="middle" fill="#12221e">your own site</text>
+<text x="115" y="277" font-size="13" text-anchor="middle" fill="#12221e">HTML, CSS, scripts</text>
+<text x="115" y="294" font-size="13" text-anchor="middle" fill="#12221e">and samples</text>
+<rect x="335" y="105" width="190" height="80" rx="8" fill="#d3ebe4" stroke="#0e5a49" stroke-width="1.5"/>
+<text x="430" y="141.5" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">The page</text>
+<text x="430" y="158.5" font-size="13" text-anchor="middle" fill="#12221e">index.html, site.js</text>
+<rect x="335" y="240" width="190" height="70" rx="8" fill="#d3ebe4" stroke="#0e5a49" stroke-width="1.5"/>
+<text x="430" y="271.5" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">Your upload form</text>
+<text x="430" y="288.5" font-size="13" text-anchor="middle" fill="#12221e">a file input</text>
+<rect x="335" y="365" width="190" height="70" rx="8" fill="#d3ebe4" stroke="#0e5a49" stroke-width="1.5"/>
+<text x="430" y="396.5" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">The widget</text>
+<text x="430" y="413.5" font-size="13" text-anchor="middle" fill="#12221e">src/index.js</text>
+<rect x="615" y="105" width="190" height="60" rx="8" fill="#fdeeb9" stroke="#8f6a00" stroke-width="1.5"/>
+<text x="710" y="131.5" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">The chosen file</text>
+<text x="710" y="148.5" font-size="13" text-anchor="middle" fill="#12221e">in memory, never changed</text>
+<rect x="615" y="230" width="190" height="90" rx="8" fill="#d3ebe4" stroke="#0e5a49" stroke-width="1.5"/>
+<text x="710" y="263" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">The panel</text>
+<text x="710" y="280" font-size="13" text-anchor="middle" fill="#12221e">problems, preview, result</text>
+<text x="710" y="297" font-size="13" text-anchor="middle" fill="#12221e">src/panel.js</text>
+<rect x="615" y="380" width="190" height="55" rx="8" fill="#fdeeb9" stroke="#8f6a00" stroke-width="1.5"/>
+<text x="710" y="404" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">The fixed copy</text>
+<text x="710" y="421" font-size="13" text-anchor="middle" fill="#12221e">in memory</text>
+<rect x="935" y="105" width="200" height="90" rx="8" fill="#e9eed9" stroke="#55702a" stroke-width="1.5"/>
+<text x="1035" y="138" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">Checks</text>
+<text x="1035" y="155" font-size="13" text-anchor="middle" fill="#12221e">sniff, rules,</text>
+<text x="1035" y="172" font-size="13" text-anchor="middle" fill="#12221e">diagnose, csv</text>
+<rect x="935" y="240" width="200" height="80" rx="8" fill="#e9eed9" stroke="#55702a" stroke-width="1.5"/>
+<text x="1035" y="276.5" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">Fixes</text>
+<text x="1035" y="293.5" font-size="13" text-anchor="middle" fill="#12221e">fix, xlsx</text>
+<rect x="935" y="380" width="200" height="55" rx="8" fill="#e9eed9" stroke="#55702a" stroke-width="1.5"/>
+<text x="1035" y="404" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">The PDF part, optional</text>
+<text x="1035" y="421" font-size="13" text-anchor="middle" fill="#12221e">pdf-lib, its own script</text>
+<rect x="320" y="590" width="190" height="70" rx="8" fill="#e8ecea" stroke="#5a6a64" stroke-width="1.5"/>
+<text x="415" y="621.5" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">Build</text>
+<text x="415" y="638.5" font-size="13" text-anchor="middle" fill="#12221e">scripts/build.mjs</text>
+<rect x="530" y="590" width="190" height="70" rx="8" fill="#e8ecea" stroke="#5a6a64" stroke-width="1.5"/>
+<text x="625" y="621.5" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">Sample maker</text>
+<text x="625" y="638.5" font-size="13" text-anchor="middle" fill="#12221e">scripts/make-samples.mjs</text>
+<rect x="740" y="590" width="190" height="70" rx="8" fill="#e8ecea" stroke="#5a6a64" stroke-width="1.5"/>
+<text x="835" y="621.5" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">Local server</text>
+<text x="835" y="638.5" font-size="13" text-anchor="middle" fill="#12221e">scripts/serve.mjs</text>
+<rect x="950" y="590" width="190" height="70" rx="8" fill="#e8ecea" stroke="#5a6a64" stroke-width="1.5"/>
+<text x="1045" y="621.5" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">Tests</text>
+<text x="1045" y="638.5" font-size="13" text-anchor="middle" fill="#12221e">in Node and in Chrome</text>
+<polyline points="195,255 300,255.98" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="155,320 155,505 1035,505 1035,435" fill="none" stroke="#3c4d47" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#tip)"/>
+<polyline points="300,615 83,615 83,320" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="525,145 570,145 570,252.5 615,252.5" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="430,310 430,365" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="525,400 570,400 570,297.5 615,297.5" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="710,165 710,230" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="805,257 870,257 870,150 935,150" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="805,284 935,284" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="1035,240 1035,195" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="1035,320 1035,380" fill="none" stroke="#3c4d47" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#tip)"/>
+<polyline points="710,320 710,380" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="710,435 710,455 318,455 318,275 335,275" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
 <rect x="210.3" y="235.49" width="74.4" height="16" fill="#fff"/>
-<text x="247.5" y="247.49" font-size="12" text-anchor="middle" fill="#333b4f">static files</text>
+<text x="247.5" y="247.49" font-size="12" text-anchor="middle" fill="#12221e">static files</text>
 <rect x="452.35" y="486" width="285.3" height="16" fill="#fff"/>
-<text x="595" y="498" font-size="12" text-anchor="middle" fill="#333b4f">fetched once, and only when someone shrinks a PDF</text>
+<text x="595" y="498" font-size="12" text-anchor="middle" fill="#12221e">fetched once, and only when someone shrinks a PDF</text>
 <rect x="121.45" y="596" width="137.1" height="16" fill="#fff"/>
-<text x="190" y="608" font-size="12" text-anchor="middle" fill="#333b4f">writes dist and samples</text>
+<text x="190" y="608" font-size="12" text-anchor="middle" fill="#12221e">writes dist and samples</text>
 <rect x="439.65" y="329" width="68.7" height="16" fill="#fff"/>
-<text x="474" y="341" font-size="12" text-anchor="middle" fill="#333b4f">file chosen</text>
+<text x="474" y="341" font-size="12" text-anchor="middle" fill="#12221e">file chosen</text>
 <rect x="825.1" y="126" width="85.8" height="16" fill="#fff"/>
-<text x="868" y="138" font-size="12" text-anchor="middle" fill="#333b4f">what is wrong?</text>
+<text x="868" y="138" font-size="12" text-anchor="middle" fill="#12221e">what is wrong?</text>
 <rect x="835.65" y="290" width="68.7" height="16" fill="#fff"/>
-<text x="870" y="302" font-size="12" text-anchor="middle" fill="#333b4f">make a copy</text>
+<text x="870" y="302" font-size="12" text-anchor="middle" fill="#12221e">make a copy</text>
 <rect x="1042.1" y="209" width="85.8" height="16" fill="#fff"/>
-<text x="1085" y="221" font-size="12" text-anchor="middle" fill="#333b4f">check the copy</text>
+<text x="1085" y="221" font-size="12" text-anchor="middle" fill="#12221e">check the copy</text>
 <rect x="1043.35" y="342" width="57.300000000000004" height="16" fill="#fff"/>
-<text x="1072" y="354" font-size="12" text-anchor="middle" fill="#333b4f">PDFs only</text>
+<text x="1072" y="354" font-size="12" text-anchor="middle" fill="#12221e">PDFs only</text>
 <rect x="406.55" y="437" width="216.9" height="16" fill="#fff"/>
-<text x="515" y="449" font-size="12" text-anchor="middle" fill="#333b4f">put back into the form, or downloaded</text>
+<text x="515" y="449" font-size="12" text-anchor="middle" fill="#12221e">put back into the form, or downloaded</text>
 </svg>

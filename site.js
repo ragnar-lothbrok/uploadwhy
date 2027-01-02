@@ -32,6 +32,13 @@ const form = $('rules');
 // The PDF part is fetched from this site the first time someone shrinks a PDF.
 const panel = new Uploadwhy.Panel($('panel'), { pdfScript: 'dist/uploadwhy-pdf.js' });
 let current = null;
+let sample = false; // true while the file on the bench is one of ours, not the person's
+// What lies on the bench for each choice until the person brings a file.
+const SHOWN = { photo: 'passport.jpg', signature: 'signature.png', picture: 'holiday.jpg', csv: 'contacts-europe.csv', pdf: 'locked.pdf', pdfsmall: 'scan.pdf' };
+function state(name) {
+  sample = name === 'sample';
+  $('bench').dataset.state = name;
+}
 
 for (const [key, [label]] of Object.entries(PRESETS)) $('preset').add(new Option(label, key));
 function addType(t) {
@@ -94,13 +101,34 @@ function apply() {
   }
 }
 
-async function check(file) {
+async function check(file, ours = false) {
   if (!file) return;
   current = file;
+  state(ours ? 'sample' : 'file');
   if (!apply()) { $('edit').open = true; return; }
   $('panel').hidden = false;
   await panel.check(file);
-  $('panel').scrollIntoView({ block: 'nearest' });
+  if (!ours) $('bench').scrollIntoView({ block: 'nearest' });
+}
+
+async function get(name) {
+  const res = await fetch(`samples/${name}`);
+  if (!res.ok) throw new Error();
+  return new File([await res.arrayBuffer()], name);
+}
+
+/** Puts one of the samples on the bench, so the page shows what it does before a file is chosen. */
+async function show(key, fixToo) {
+  current = null;
+  panel.clear();
+  $('panel').hidden = true;
+  state('bare');
+  if (!SHOWN[key]) return;
+  const file = await get(SHOWN[key]).catch(() => null);
+  // The person may have chosen a file or other rules in the meantime.
+  if (!file || current || $('preset').value !== key) return;
+  await check(file, true);
+  if (fixToo && current === file && panel.d?.canFix) await panel.fix(true);
 }
 
 function choose(key) {
@@ -109,9 +137,9 @@ function choose(key) {
   $('edit').open = key === 'own' || $('edit').open;
 }
 
-$('preset').addEventListener('change', (e) => { choose(e.target.value); if (apply() && current) check(current); });
+$('preset').addEventListener('change', (e) => { choose(e.target.value); if (!apply()) return; if (current && !sample) check(current); else show(e.target.value); });
 form.addEventListener('submit', (e) => e.preventDefault());
-form.addEventListener('change', () => { $('preset').value = 'own'; if (apply() && current) check(current); });
+form.addEventListener('change', () => { $('preset').value = 'own'; if (apply() && current) check(current, sample); });
 $('file').addEventListener('change', (e) => { check(e.target.files[0]); e.target.value = ''; });
 for (const type of ['dragenter', 'dragover']) $('drop').addEventListener(type, (e) => { e.preventDefault(); $('drop').classList.add('over'); });
 for (const type of ['dragleave', 'drop']) $('drop').addEventListener(type, () => $('drop').classList.remove('over'));
@@ -123,11 +151,10 @@ for (const [name, preset, text] of SAMPLES) {
   button.append(b, Object.assign(document.createElement('span'), { textContent: text }));
   button.addEventListener('click', async () => {
     try {
-      const res = await fetch(`samples/${name}`);
-      if (!res.ok) throw new Error();
+      const file = await get(name);
       choose(preset);
-      await check(new File([await res.arrayBuffer()], name));
-      $('panel').scrollIntoView({ block: 'start' });
+      await check(file);
+      $('bench').scrollIntoView({ block: 'start' });
     } catch {
       $('rules-error').textContent = 'The sample could not be loaded.';
     }
@@ -154,7 +181,7 @@ function start() {
     try {
       fill(JSON.parse(decodeURIComponent(m[1])));
       $('preset').value = 'own';
-      apply();
+      if (apply() && current) check(current, sample);
       return;
     } catch (e) {
       $('rules-error').textContent = `The rules in this link could not be read. ${e.message}`;
@@ -164,6 +191,7 @@ function start() {
   const error = $('rules-error').textContent;
   apply();
   $('rules-error').textContent = error;
+  if (!error && !current) show('photo', true);
 }
 window.addEventListener('hashchange', () => { if (location.hash.startsWith('#rules=')) start(); });
 start();

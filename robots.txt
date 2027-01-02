@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ragnar-lothbrok.github.io/uploadwhy/sitemap.xml

@@ -111,6 +111,7 @@ test('the docs pages load cleanly, link to each other and fit a phone', async ()
   await page.getByRole('link', { name: 'Docs' }).click();
   await page.waitForURL(/docs\/$/);
   assert.deepEqual(page.problems, []);
-  for (const r of page.requests) assert.ok(r.url().startsWith(base), r.url());
+  // blob: addresses are previews of the sample, made by the page itself.
+  for (const r of page.requests) assert.ok(r.url().replace(/^blob:/, '').startsWith(base), r.url());
   await page.close();
 });

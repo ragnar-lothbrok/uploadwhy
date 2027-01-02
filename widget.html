@@ -4,18 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
-<title>uploadwhy for your site</title>
+<title>Explain file upload errors in your form | uploadwhy</title>
+<meta name="description" content="Add one script to an upload form. Visitors see why a file breaks your rules, right under the input, and can swap in a corrected copy with one button.">
+<link rel="canonical" href="https://ragnar-lothbrok.github.io/uploadwhy/widget.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="uploadwhy">
+<meta property="og:title" content="Explain file upload errors in your form | uploadwhy">
+<meta property="og:description" content="Add one script to an upload form. Visitors see why a file breaks your rules, right under the input, and can swap in a corrected copy with one button.">
+<meta property="og:url" content="https://ragnar-lothbrok.github.io/uploadwhy/widget.html">
+<meta property="og:image" content="https://ragnar-lothbrok.github.io/uploadwhy/docs/images/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A photo on a green repair mat with two numbered fault tags, and the fixed copy beside it">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Explain file upload errors in your form | uploadwhy">
+<meta name="twitter:description" content="Add one script to an upload form. Visitors see why a file breaks your rules, right under the input, and can swap in a corrected copy with one button.">
+<meta name="twitter:image" content="https://ragnar-lothbrok.github.io/uploadwhy/docs/images/preview.png">
+<meta name="theme-color" content="#14584a">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="site.css">
 <script src="dist/uploadwhy.js" defer></script>
 <script src="widget-demo.js" defer></script>
 </head>
 <body>
-<header>
+<header class="top">
   <a class="brand" href="./">uploadwhy</a>
-  <nav aria-label="Site"><a href="./">Check a file</a> <a href="docs/">Docs</a> <a href="https://github.com/ragnar-lothbrok/uploadwhy">GitHub</a></nav>
+  <nav aria-label="Site"><a href="./">Check a file</a> <a href="docs/">Docs</a> <a href="https://github.com/ragnar-lothbrok/uploadwhy">GitHub</a> <label class="lamp"><input id="lamp" type="checkbox" role="switch" autocomplete="off">Switch light and dark</label></nav>
 </header>
-<main>
+<main class="demo">
   <h1>Add it to your upload form</h1>
   <p class="lead">One script watches a file input you already have. When a file breaks your rules, it explains the problem under the input and offers a corrected copy.</p>
   <section aria-labelledby="demo">
@@ -44,5 +61,6 @@
     <p>Host <a href="dist/uploadwhy.js" download>uploadwhy.js</a> yourself. The <a href="https://github.com/ragnar-lothbrok/uploadwhy#readme">README</a> lists every rule and event. Keep your server checks: this helps people, it does not protect your server.</p>
   </section>
 </main>
+<footer><p>Open source under the MIT licence. No accounts, no tracking, no uploads.</p></footer>
 </body>
 </html>

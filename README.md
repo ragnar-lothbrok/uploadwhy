@@ -1,10 +1,12 @@
 # uploadwhy
 
-uploadwhy tells people why a site rejected their file, and fixes the file in the browser when that can be done safely.
+uploadwhy tells you why a website rejected your file upload, and makes a corrected copy in the browser when that is safe. It checks photos, PDFs and CSV files for the usual causes of an "invalid file" message: file type, size in KB, width and height, encoding and columns. It is free and open source, for anyone whose file was refused and for people who run an upload form.
+
+![The page with a sample photo on a green repair mat. Two numbered tags name its faults, a ruler shows its size against the limit, and the fixed copy lies beside it](docs/screenshots/desktop-light.png)
 
 **[Open the page](https://ragnar-lothbrok.github.io/uploadwhy/)** · **[Try the widget](https://ragnar-lothbrok.github.io/uploadwhy/widget.html)** · **[Read the docs](https://ragnar-lothbrok.github.io/uploadwhy/docs/)** · **[Run it locally](#run-it-locally)**
 
-Many upload forms only say "invalid file". uploadwhy reads the bytes of the file, not just its name, and says what is wrong in plain words. Then it makes a corrected copy or explains what to do instead. Files stay in the browser. There is no server and nothing is uploaded.
+uploadwhy reads the bytes of the file, not just its name, and says what is wrong in plain words. Then it makes a corrected copy or explains what to do instead. Files stay in the browser. There is no server and nothing is uploaded.
 
 It is for two groups of people:
 
@@ -31,13 +33,13 @@ Nothing here stands in for an outside service. There are no accounts, no server 
 1. Open [the page](https://ragnar-lothbrok.github.io/uploadwhy/).
 2. Say what the site asks for. Pick a ready example such as "Passport style photo", or open the rules and type in the file type, the size in KB and, for a picture, the width and height. The form that refused you usually states these next to its upload button.
 3. Choose the file, or drop it on the page.
-4. Read what is wrong. Each problem has either a **Fix** or a **What to do**.
-5. Press **Make a fixed copy**, look at the before and after, and download the copy. Your own file is not changed.
+4. Read what is wrong. Each problem has a numbered tag, yellow if it can be fixed here and red if it needs you, and either a **Fix** or a **What to do**.
+5. Press **Make a fixed copy**, compare it with your file on the mat, and download the copy. Your own file is not changed.
 6. Upload the copy to the site.
 
-No file to hand? "Try a sample" on the page loads one of the invented files.
+The page opens with an invented sample photo on the bench, so you can see what a result looks like. "Try a sample" has fourteen more. Your own file replaces the sample.
 
-![The result for a photo: the problems, a choice between a white border and a crop, the picture before and after, and a download button](docs/images/photo.png)
+![The result for a photo: the problems, a choice between a white border and a crop, your file and the fixed copy, and a download button](docs/images/photo.png)
 
 An Excel workbook where a CSV is wanted works the same way. You choose the sheet and see the first rows before you download:
 
@@ -69,7 +71,7 @@ You can also send someone to the page with the rules filled in. Set them and cho
 | The input was added after the page loaded | Call `Uploadwhy.attachAll()`, or `attach` for that input |
 | A HEIC photo is not converted | This browser cannot open HEIC. Use Safari |
 | A large PDF gets advice but no fix | PDF shrinking is off until you add the second script, see [Shrinking PDFs](#shrinking-pdfs). Signed PDFs and PDFs without JPEG pictures are never shrunk |
-| No pictures in the before and after | Your Content Security Policy blocks them. Allow `blob:` in `img-src` |
+| A drawn sheet of paper in place of your picture | The browser cannot show that kind of picture, or your Content Security Policy blocks it. Allow `blob:` in `img-src` |
 | The CSV shows odd letters | The encoding was guessed wrongly. Choose another one in the panel until the words look right |
 | The copy passes here and the site still refuses it | The site has a rule it does not publish. Ask the site |
 
@@ -101,7 +103,7 @@ The only arrows that cross the edge of the browser point inwards, and they carry
 | Local server | Serves the folder on your own computer for `npm start` and the tests | `scripts/serve.mjs` |
 | Diagram and picture makers | Write the draw.io file, the diagrams and the pictures in this README | `scripts/diagrams.mjs`, `scripts/screenshots.mjs` |
 | Sample maker | Draws the invented sample files | `scripts/make-samples.mjs`, `scripts/bytes.mjs`, `samples/` |
-| Tests | Seven test files, one in Node alone and six that drive Chrome | `test/` |
+| Tests | Eight test files, one in Node alone and seven that drive Chrome | `test/` |
 | Workflow | Builds, compares `dist` with the source, and runs the tests on each push | `.github/workflows/test.yml` |
 
 ### Main flows
@@ -212,11 +214,11 @@ It also warns about CSV values that a spreadsheet may change when the file is op
 
 ## Browsers
 
-The page and the widget need a current browser. They have been checked in Chrome on a computer and in Safari on an iPhone simulator. Firefox and Safari on a Mac have not been checked yet.
+The page and the widget need a current browser. They have been checked in Chrome on a computer. An earlier version, before the present design, was also checked in Safari on an iPhone simulator. Firefox and Safari on a Mac have not been checked yet.
 
 ## Add it to an upload form
 
-Copy [`dist/uploadwhy.js`](dist/uploadwhy.js) (about 53 KB, 21 KB gzipped, no dependencies) to your site:
+Copy [`dist/uploadwhy.js`](dist/uploadwhy.js) (about 59 KB, 23 KB gzipped, no dependencies) to your site:
 
 ```html
 <script src="/js/uploadwhy.js" defer></script>
@@ -288,7 +290,7 @@ Text you can select, links, form fields and the page size stay as they are. It r
 
 To do the same work without the panel, see [Using it from code](#using-it-from-code).
 
-The panel uses a shadow root, so your styles do not affect it. Set `--uploadwhy-accent`, `--uploadwhy-ink`, `--uploadwhy-bg`, `--uploadwhy-line`, `--uploadwhy-soft`, `--uploadwhy-tint`, `--uploadwhy-good`, `--uploadwhy-bad` or `--uploadwhy-on-accent` to match your colours. With a Content Security Policy, allow `blob:` in `img-src` for the previews.
+The panel uses a shadow root, so your styles do not affect it. Set `--uploadwhy-accent`, `--uploadwhy-ink`, `--uploadwhy-bg`, `--uploadwhy-line`, `--uploadwhy-soft`, `--uploadwhy-tint`, `--uploadwhy-good`, `--uploadwhy-bad` or `--uploadwhy-on-accent` to match your colours. The green mat and the yellow tags are `--uploadwhy-mat`, `--uploadwhy-mat-line`, `--uploadwhy-on-mat`, `--uploadwhy-tag` and `--uploadwhy-on-tag`. Colours you do not set follow the `color-scheme` of your page, and are light if it has none. With a Content Security Policy, allow `blob:` in `img-src` for the previews.
 
 Keep your server checks. This helps people send the right file. It does not protect your server.
 
@@ -446,7 +448,7 @@ npm run build   # writes dist/uploadwhy.js and dist/uploadwhy-pdf.js
 npm test        # every test
 ```
 
-`npm test` runs seven files, three at a time. To run one of them:
+`npm test` runs eight files, three at a time. To run one of them:
 
 ```bash
 node --test test/core.test.mjs     # detection, rules and CSV, no browser
@@ -456,13 +458,16 @@ node --test test/widget.test.mjs   # the widget, in Chrome
 node --test test/xlsx.test.mjs     # Excel workbook to CSV, in Chrome
 node --test test/pdf.test.mjs      # shrinking PDFs, in Chrome
 node --test test/gaps.test.mjs     # odd files, slow fixes, form resets and read errors, in Chrome
+node --test test/look.test.mjs     # the bench, light and dark, contrast, titles and descriptions, in Chrome
 ```
 
 There is no separate lint or type check step. The built script is committed, and the workflow in `.github/workflows/test.yml` fails if it does not match the source, so run `npm run build` before you commit.
 
 The sample files are made by `npm run samples`. They contain no real photos or people. The HEIC sample is made with a tool that comes with macOS, so on other systems the copy in the repo is kept.
 
-The diagrams are drawn by `scripts/diagrams.mjs`, which writes the draw.io file and the SVG files together. Change the script and run `npm run diagrams`. A test fails if they no longer match. `npm run screenshots` takes the pictures of the page again.
+The light and dark switch uses CSS only and is not remembered, so the page still stores nothing. The pages follow the system setting until you use it.
+
+The diagrams are drawn by `scripts/diagrams.mjs`, which writes the draw.io file and the SVG files together. Change the script and run `npm run diagrams`. A test fails if they no longer match. `npm run screenshots` takes the pictures of the page again, including the one shown when someone shares a link.
 
 | Path | What is there |
 | --- | --- |
@@ -478,9 +483,11 @@ The diagrams are drawn by `scripts/diagrams.mjs`, which writes the draw.io file 
 | `dist/uploadwhy.js` | The built script, made from `src/` |
 | `dist/uploadwhy-pdf.js`, `dist/uploadwhy-pdf.LICENSES.txt` | The built PDF part, and the licences of the libraries inside it |
 | `index.html`, `site.js`, `site.css` | The page |
+| `theme.css` | Colours, type and spacing of the page, the demo and the docs, light and dark |
+| `sitemap.xml`, `robots.txt` | For search engines |
 | `widget.html`, `widget-demo.js` | The widget demo |
 | `docs/` | The docs pages, plain HTML and CSS |
-| `docs/diagrams/`, `docs/images/` | The draw.io file, the diagrams made from it and the pictures in this README |
+| `docs/diagrams/`, `docs/images/`, `docs/screenshots/` | The draw.io file, the diagrams made from it, and the pictures of the page |
 | `samples/`, `scripts/` | The sample files and the scripts that make them, and the small local server |
 | `test/` | The tests |
 

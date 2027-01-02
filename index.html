@@ -4,32 +4,73 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
-<title>uploadwhy: why was my file rejected?</title>
-<meta name="description" content="Find out why a site rejected your file and make a copy that fits. Photos, PDFs and CSV files are checked in your browser and never uploaded.">
+<title>Why was my file rejected? Check it and fix it | uploadwhy</title>
+<meta name="description" content="Find out why a site refused your photo, PDF or CSV, and get a corrected copy. Free, no account, and your file is never uploaded: it stays in your browser.">
+<link rel="canonical" href="https://ragnar-lothbrok.github.io/uploadwhy/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="uploadwhy">
+<meta property="og:title" content="Why was my file rejected? Check it and fix it | uploadwhy">
+<meta property="og:description" content="Find out why a site refused your photo, PDF or CSV, and get a corrected copy. Free, no account, and your file is never uploaded: it stays in your browser.">
+<meta property="og:url" content="https://ragnar-lothbrok.github.io/uploadwhy/">
+<meta property="og:image" content="https://ragnar-lothbrok.github.io/uploadwhy/docs/images/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A photo on a green repair mat with two numbered fault tags, and the fixed copy beside it">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Why was my file rejected? Check it and fix it | uploadwhy">
+<meta name="twitter:description" content="Find out why a site refused your photo, PDF or CSV, and get a corrected copy. Free, no account, and your file is never uploaded: it stays in your browser.">
+<meta name="twitter:image" content="https://ragnar-lothbrok.github.io/uploadwhy/docs/images/preview.png">
+<meta name="theme-color" content="#14584a">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="site.css">
 <script src="dist/uploadwhy.js" defer></script>
 <script src="site.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "uploadwhy",
+ "url": "https://ragnar-lothbrok.github.io/uploadwhy/",
+ "description": "Find out why a site refused your photo, PDF or CSV, and get a corrected copy. Free, no account, and your file is never uploaded: it stays in your browser.",
+ "applicationCategory": "UtilitiesApplication",
+ "operatingSystem": "Any, in a current web browser",
+ "browserRequirements": "Requires JavaScript",
+ "isAccessibleForFree": true,
+ "inLanguage": "en",
+ "license": "https://opensource.org/license/mit",
+ "image": "https://ragnar-lothbrok.github.io/uploadwhy/docs/images/preview.png",
+ "featureList": [
+  "Says why a file breaks an upload rule",
+  "Resizes and converts photos",
+  "Changes the encoding and separator of CSV files",
+  "Converts a sheet of an Excel workbook to CSV",
+  "Makes scanned PDFs smaller"
+ ]
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#rules-title">Skip to the checker</a>
-<header>
+<header class="top">
   <span class="brand">uploadwhy</span>
-  <nav aria-label="Site"><a href="widget.html">For your site</a> <a href="docs/">Docs</a> <a href="https://github.com/ragnar-lothbrok/uploadwhy">GitHub</a></nav>
+  <nav aria-label="Site"><a href="widget.html">For your site</a> <a href="docs/">Docs</a> <a href="https://github.com/ragnar-lothbrok/uploadwhy">GitHub</a> <label class="lamp"><input id="lamp" type="checkbox" role="switch" autocomplete="off">Switch light and dark</label></nav>
 </header>
 <main>
-  <h1>Why was my file rejected?</h1>
-  <p class="lead">Say what the site asks for, then choose your file. You will see what is wrong and, where it can be done safely, get a corrected copy. Your file stays on this device.</p>
+  <div class="work">
+    <div class="set-up">
+      <h1>Why was my file rejected?</h1>
+      <p class="lead">Say what the site asks for, then put your file on the bench. Each fault gets a tag, and you get a fixed copy when that is safe. Your file stays on this device.</p>
 
-  <section aria-labelledby="rules-title">
-    <h2 id="rules-title">What does the site ask for?</h2>
-    <label class="field" for="preset">Start from
-      <select id="preset"></select>
-    </label>
-    <p id="summary" class="summary" aria-live="polite"></p>
-    <details id="edit">
-      <summary>Change the rules</summary>
-      <form id="rules">
+      <section class="step" aria-labelledby="rules-title">
+        <h2 id="rules-title">What does the site ask for?</h2>
+        <label class="field" for="preset">Start from
+          <select id="preset"></select>
+        </label>
+        <p id="summary" class="summary" aria-live="polite"></p>
+        <details id="edit">
+          <summary>Change the rules</summary>
+          <form id="rules">
         <fieldset>
           <legend>Accepted file types</legend>
           <div id="types" class="checks"></div>
@@ -57,30 +98,70 @@
         <button type="button" id="share" class="plain">Copy a link with these rules</button>
         <span id="shared" role="status"></span>
       </form>
-    </details>
-    <p id="rules-error" class="error" role="alert"></p>
-  </section>
+        </details>
+        <p id="rules-error" class="error" role="alert"></p>
+      </section>
 
-  <section aria-labelledby="file-title">
-    <h2 id="file-title">Your file</h2>
-    <label class="drop" id="drop" for="file"><span class="drop-main">Choose a file</span><span class="drop-hint">or drop it here</span>
-      <input id="file" type="file"></label>
-    <details id="samples-box">
-      <summary>No file to hand? Try a sample</summary>
-      <ul id="samples"></ul>
-    </details>
-    <div id="panel" hidden></div>
-  </section>
+      <section class="step" aria-labelledby="file-title">
+        <h2 id="file-title">Your file</h2>
+        <label class="drop" id="drop" for="file"><span class="drop-main">Choose a file</span><span class="drop-hint">or drop it here</span>
+          <input id="file" type="file"></label>
+        <details id="samples-box">
+          <summary>No file to hand? Try a sample</summary>
+          <ul id="samples"></ul>
+        </details>
+      </section>
+    </div>
 
-  <section aria-labelledby="limits-title" class="limits">
-    <h2 id="limits-title">What it can and cannot do</h2>
-    <ul>
-      <li>It corrects file names, converts and resizes photos, changes the encoding and separator of CSV files, turns one sheet of an Excel workbook into a CSV, and makes scanned PDFs smaller.</li>
-      <li>It does not repair damaged files, remove or guess passwords, or shrink PDFs that are signed or have no scanned pages. It tells you what to do instead.</li>
-      <li>HEIC photos can be converted only in browsers that can open them, such as Safari.</li>
-      <li>A site may have checks it does not tell you about, so a file that passes here can still be refused.</li>
-    </ul>
-  </section>
+    <section class="on-bench" id="bench" data-state="bare" aria-label="The bench">
+      <p class="sample-note">This is a sample. Choose your own file to replace it.</p>
+      <p class="bare"><b>The bench is empty</b><span>Choose a file to see what is wrong with it.</span></p>
+      <div id="panel" hidden></div>
+      <noscript><p>This tool runs in your browser, so it needs JavaScript. Without it you can still read below what it does.</p></noscript>
+    </section>
+  </div>
+
+  <div class="about">
+    <section aria-labelledby="how-title">
+      <h2 id="how-title">How to fix a rejected file</h2>
+      <ol>
+        <li>Find the rules of the form that refused your file. They are often next to its upload button: the file type, the largest size in KB or MB, and for a photo the width and height in pixels.</li>
+        <li>Enter those rules here, or start from a ready set such as a passport style photo.</li>
+        <li>Choose your file. Each problem gets a numbered tag with an explanation.</li>
+        <li>Press "Make a fixed copy", compare it with your file, download it and upload it to the site.</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="who-title">
+      <h2 id="who-title">Who it is for</h2>
+      <p>Anyone whose photo, signature, PDF or contact list was refused by a job application, an exam or visa form, or an import page that only said "invalid file".</p>
+      <p>If you run such a form, you can put the same checks <a href="widget.html">under your own upload field</a>.</p>
+    </section>
+
+    <section aria-labelledby="limits-title" class="limits">
+      <h2 id="limits-title">What it can and cannot do</h2>
+      <ul>
+        <li>It corrects file names, converts and resizes photos, changes the encoding and separator of CSV files, turns one sheet of an Excel workbook into a CSV, and makes scanned PDFs smaller.</li>
+        <li>It does not repair damaged files, remove or guess passwords, or shrink PDFs that are signed or have no scanned pages. It tells you what to do instead.</li>
+        <li>HEIC photos can be converted only in browsers that can open them, such as Safari.</li>
+        <li>A site may have checks it does not tell you about, so a file that passes here can still be refused.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="ask-title">
+      <h2 id="ask-title">Questions people ask</h2>
+      <h3>Why does a site say "invalid file" when my photo opens fine?</h3>
+      <p>The site checks more than whether the file opens. The usual reasons are a size over the limit, the wrong width or height, or a name that does not match the content, such as an iPhone HEIC photo or a PNG that is called .jpg.</p>
+      <h3>How do I make a photo smaller than 100 KB?</h3>
+      <p>Enter 100 as the largest size and choose the photo. The copy is saved at a lower quality first. The pixel size is reduced only if that is not enough and the rules allow it.</p>
+      <h3>Is my file uploaded anywhere?</h3>
+      <p>No. The check and the fix run in your browser. There is no server that receives files, and your original is never changed.</p>
+      <h3>Why does my CSV import fail or show odd letters?</h3>
+      <p>Often the file uses semicolons where the site expects commas, or an older text encoding in place of UTF-8. Both can be changed here, and you see which lines read differently before you download.</p>
+      <h3>Can it open a PDF with a password?</h3>
+      <p>No. It tells you that the file is locked and leaves it alone. Ask the person who made it for a version without a password.</p>
+    </section>
+  </div>
 </main>
 <footer><p>Open source under the MIT licence. No accounts, no tracking, no uploads.</p></footer>
 </body>

@@ -1,7 +1,21 @@
 {
   "name": "uploadwhy",
   "version": "0.1.0",
-  "description": "Tells people why their file upload was rejected and fixes it in the browser.",
+  "description": "Tells you why a website rejected your file upload and makes a corrected copy of the photo, PDF or CSV in the browser.",
+  "keywords": [
+    "file upload",
+    "upload error",
+    "file validation",
+    "image resize",
+    "image compressor",
+    "passport photo",
+    "heic",
+    "csv encoding",
+    "xlsx to csv",
+    "compress pdf",
+    "form validation",
+    "client-side"
+  ],
   "license": "MIT",
   "author": "Raghunandan Gupta",
   "type": "module",

@@ -1,66 +1,66 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 480" width="1180" height="480" role="img" aria-label="What happens to a file" font-family="Helvetica, Arial, sans-serif">
-<defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#4a5266"/></marker></defs>
+<defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3c4d47"/></marker></defs>
 <rect width="100%" height="100%" fill="#fff"/>
-<text x="20" y="32" font-size="19" font-weight="700" text-anchor="start" fill="#1d2433">What happens to a file</text>
-<rect x="20" y="70" width="150" height="80" rx="8" fill="#dbe6ff" stroke="#2f4bc7" stroke-width="1.5"/>
-<text x="95" y="106.5" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">Choose a file</text>
-<text x="95" y="123.5" font-size="13" text-anchor="middle" fill="#1d2433">and the site's rules</text>
-<rect x="210" y="70" width="150" height="80" rx="8" fill="#dff3e6" stroke="#1f7a45" stroke-width="1.5"/>
-<text x="285" y="98" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">Read the bytes</text>
-<text x="285" y="115" font-size="13" text-anchor="middle" fill="#1d2433">the name is not</text>
-<text x="285" y="132" font-size="13" text-anchor="middle" fill="#1d2433">trusted</text>
-<polygon points="500,45 600,110 500,175 400,110" fill="#fde3e0" stroke="#b3362b" stroke-width="1.5"/>
-<text x="500" y="106.5" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">Empty, cut off,</text>
-<text x="500" y="123.5" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">locked, unknown?</text>
-<rect x="645" y="70" width="150" height="80" rx="8" fill="#dff3e6" stroke="#1f7a45" stroke-width="1.5"/>
-<text x="720" y="106.5" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">Compare</text>
-<text x="720" y="123.5" font-size="13" text-anchor="middle" fill="#1d2433">with the rules</text>
-<polygon points="920,45 1000,110 920,175 840,110" fill="#dbe6ff" stroke="#2f4bc7" stroke-width="1.5"/>
-<text x="920" y="106.5" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">Any</text>
-<text x="920" y="123.5" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">problem?</text>
-<rect x="1040" y="70" width="120" height="80" rx="8" fill="#dbe6ff" stroke="#2f4bc7" stroke-width="1.5"/>
-<text x="1100" y="106.5" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">Upload it</text>
-<text x="1100" y="123.5" font-size="13" text-anchor="middle" fill="#1d2433">as it is</text>
-<rect x="410" y="225" width="180" height="65" rx="8" fill="#fde3e0" stroke="#b3362b" stroke-width="1.5"/>
-<text x="500" y="254" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">Explain it</text>
-<text x="500" y="271" font-size="13" text-anchor="middle" fill="#1d2433">nothing is changed</text>
-<polygon points="920,300 1000,365 920,430 840,365" fill="#dbe6ff" stroke="#2f4bc7" stroke-width="1.5"/>
-<text x="920" y="361.5" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">Safe</text>
-<text x="920" y="378.5" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">to fix?</text>
-<rect x="1040" y="325" width="120" height="80" rx="8" fill="#fde3e0" stroke="#b3362b" stroke-width="1.5"/>
-<text x="1100" y="361.5" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">Explain what</text>
-<text x="1100" y="378.5" font-size="13" text-anchor="middle" fill="#1d2433">to do by hand</text>
-<rect x="645" y="325" width="150" height="80" rx="8" fill="#dff3e6" stroke="#1f7a45" stroke-width="1.5"/>
-<text x="720" y="361.5" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">Make a copy</text>
-<text x="720" y="378.5" font-size="13" text-anchor="middle" fill="#1d2433">in memory</text>
-<rect x="425" y="325" width="150" height="80" rx="8" fill="#dff3e6" stroke="#1f7a45" stroke-width="1.5"/>
-<text x="500" y="353" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">Check the copy</text>
-<text x="500" y="370" font-size="13" text-anchor="middle" fill="#1d2433">against the</text>
-<text x="500" y="387" font-size="13" text-anchor="middle" fill="#1d2433">same rules</text>
-<rect x="205" y="325" width="160" height="80" rx="8" fill="#fff1d1" stroke="#a86a00" stroke-width="1.5"/>
-<text x="285" y="361.5" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">Download it, or</text>
-<text x="285" y="378.5" font-size="13" text-anchor="middle" fill="#1d2433">put it in the form</text>
-<polyline points="170,110 210,110" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="360,110 400,110" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="600,110 645,110" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="500,175 500,225" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="795,110 840,110" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="1000,110 1040,110" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="920,175 920,300" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="1000,365 1040,365" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="840,365 795,365" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="645,365 575,365" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="425,365 365,365" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
+<text x="20" y="32" font-size="19" font-weight="700" text-anchor="start" fill="#12221e">What happens to a file</text>
+<rect x="20" y="70" width="150" height="80" rx="8" fill="#d3ebe4" stroke="#0e5a49" stroke-width="1.5"/>
+<text x="95" y="106.5" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">Choose a file</text>
+<text x="95" y="123.5" font-size="13" text-anchor="middle" fill="#12221e">and the site's rules</text>
+<rect x="210" y="70" width="150" height="80" rx="8" fill="#e9eed9" stroke="#55702a" stroke-width="1.5"/>
+<text x="285" y="98" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">Read the bytes</text>
+<text x="285" y="115" font-size="13" text-anchor="middle" fill="#12221e">the name is not</text>
+<text x="285" y="132" font-size="13" text-anchor="middle" fill="#12221e">trusted</text>
+<polygon points="500,45 600,110 500,175 400,110" fill="#fbdcd6" stroke="#a92a1c" stroke-width="1.5"/>
+<text x="500" y="106.5" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">Empty, cut off,</text>
+<text x="500" y="123.5" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">locked, unknown?</text>
+<rect x="645" y="70" width="150" height="80" rx="8" fill="#e9eed9" stroke="#55702a" stroke-width="1.5"/>
+<text x="720" y="106.5" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">Compare</text>
+<text x="720" y="123.5" font-size="13" text-anchor="middle" fill="#12221e">with the rules</text>
+<polygon points="920,45 1000,110 920,175 840,110" fill="#d3ebe4" stroke="#0e5a49" stroke-width="1.5"/>
+<text x="920" y="106.5" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">Any</text>
+<text x="920" y="123.5" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">problem?</text>
+<rect x="1040" y="70" width="120" height="80" rx="8" fill="#d3ebe4" stroke="#0e5a49" stroke-width="1.5"/>
+<text x="1100" y="106.5" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">Upload it</text>
+<text x="1100" y="123.5" font-size="13" text-anchor="middle" fill="#12221e">as it is</text>
+<rect x="410" y="225" width="180" height="65" rx="8" fill="#fbdcd6" stroke="#a92a1c" stroke-width="1.5"/>
+<text x="500" y="254" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">Explain it</text>
+<text x="500" y="271" font-size="13" text-anchor="middle" fill="#12221e">nothing is changed</text>
+<polygon points="920,300 1000,365 920,430 840,365" fill="#d3ebe4" stroke="#0e5a49" stroke-width="1.5"/>
+<text x="920" y="361.5" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">Safe</text>
+<text x="920" y="378.5" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">to fix?</text>
+<rect x="1040" y="325" width="120" height="80" rx="8" fill="#fbdcd6" stroke="#a92a1c" stroke-width="1.5"/>
+<text x="1100" y="361.5" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">Explain what</text>
+<text x="1100" y="378.5" font-size="13" text-anchor="middle" fill="#12221e">to do by hand</text>
+<rect x="645" y="325" width="150" height="80" rx="8" fill="#e9eed9" stroke="#55702a" stroke-width="1.5"/>
+<text x="720" y="361.5" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">Make a copy</text>
+<text x="720" y="378.5" font-size="13" text-anchor="middle" fill="#12221e">in memory</text>
+<rect x="425" y="325" width="150" height="80" rx="8" fill="#e9eed9" stroke="#55702a" stroke-width="1.5"/>
+<text x="500" y="353" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">Check the copy</text>
+<text x="500" y="370" font-size="13" text-anchor="middle" fill="#12221e">against the</text>
+<text x="500" y="387" font-size="13" text-anchor="middle" fill="#12221e">same rules</text>
+<rect x="205" y="325" width="160" height="80" rx="8" fill="#fdeeb9" stroke="#8f6a00" stroke-width="1.5"/>
+<text x="285" y="361.5" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">Download it, or</text>
+<text x="285" y="378.5" font-size="13" text-anchor="middle" fill="#12221e">put it in the form</text>
+<polyline points="170,110 210,110" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="360,110 400,110" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="600,110 645,110" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="500,175 500,225" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="795,110 840,110" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="1000,110 1040,110" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="920,175 920,300" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="1000,365 1040,365" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="840,365 795,365" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="645,365 575,365" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="425,365 365,365" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
 <rect x="612.3" y="91" width="17.4" height="16" fill="#fff"/>
-<text x="621" y="103" font-size="12" text-anchor="middle" fill="#333b4f">no</text>
+<text x="621" y="103" font-size="12" text-anchor="middle" fill="#12221e">no</text>
 <rect x="506.45" y="192" width="23.1" height="16" fill="#fff"/>
-<text x="518" y="204" font-size="12" text-anchor="middle" fill="#333b4f">yes</text>
+<text x="518" y="204" font-size="12" text-anchor="middle" fill="#12221e">yes</text>
 <rect x="1009.3" y="91" width="17.4" height="16" fill="#fff"/>
-<text x="1018" y="103" font-size="12" text-anchor="middle" fill="#333b4f">no</text>
+<text x="1018" y="103" font-size="12" text-anchor="middle" fill="#12221e">no</text>
 <rect x="928.45" y="228" width="23.1" height="16" fill="#fff"/>
-<text x="940" y="240" font-size="12" text-anchor="middle" fill="#333b4f">yes</text>
+<text x="940" y="240" font-size="12" text-anchor="middle" fill="#12221e">yes</text>
 <rect x="1009.3" y="346" width="17.4" height="16" fill="#fff"/>
-<text x="1018" y="358" font-size="12" text-anchor="middle" fill="#333b4f">no</text>
+<text x="1018" y="358" font-size="12" text-anchor="middle" fill="#12221e">no</text>
 <rect x="807.45" y="346" width="23.1" height="16" fill="#fff"/>
-<text x="819" y="358" font-size="12" text-anchor="middle" fill="#333b4f">yes</text>
+<text x="819" y="358" font-size="12" text-anchor="middle" fill="#12221e">yes</text>
 </svg>

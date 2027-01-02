@@ -1,108 +1,108 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1130 750" width="1130" height="750" role="img" aria-label="Data model: plain objects in memory, no database" font-family="Helvetica, Arial, sans-serif">
-<defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#4a5266"/></marker></defs>
+<defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#3c4d47"/></marker></defs>
 <rect width="100%" height="100%" fill="#fff"/>
-<text x="20" y="32" font-size="19" font-weight="700" text-anchor="start" fill="#1d2433">Data model: plain objects in memory, no database</text>
-<rect x="20" y="60" width="190" height="164" rx="8" fill="#fff1d1" stroke="#a86a00" stroke-width="1.5"/>
-<text x="115" y="80" font-size="13" font-weight="700" text-anchor="middle" fill="#1d2433">FixedCopy</text>
-<line x1="20" y1="89" x2="210" y2="89" stroke="#a86a00"/>
-<text x="32" y="106" font-size="13" text-anchor="start" fill="#1d2433">file</text>
-<text x="32" y="124" font-size="13" text-anchor="start" fill="#1d2433">original</text>
-<text x="32" y="142" font-size="13" text-anchor="start" fill="#1d2433">changes</text>
-<text x="32" y="160" font-size="13" text-anchor="start" fill="#1d2433">notes</text>
-<text x="32" y="178" font-size="13" text-anchor="start" fill="#1d2433">csv</text>
-<text x="32" y="196" font-size="13" text-anchor="start" fill="#1d2433">sheet</text>
-<text x="32" y="214" font-size="13" text-anchor="start" fill="#1d2433">diagnosis</text>
-<rect x="330" y="60" width="190" height="146" rx="8" fill="#dbe6ff" stroke="#2f4bc7" stroke-width="1.5"/>
-<text x="425" y="80" font-size="13" font-weight="700" text-anchor="middle" fill="#1d2433">Diagnosis</text>
-<line x1="330" y1="89" x2="520" y2="89" stroke="#2f4bc7"/>
-<text x="342" y="106" font-size="13" text-anchor="start" fill="#1d2433">ok</text>
-<text x="342" y="124" font-size="13" text-anchor="start" fill="#1d2433">canFix</text>
-<text x="342" y="142" font-size="13" text-anchor="start" fill="#1d2433">decodable</text>
-<text x="342" y="160" font-size="13" text-anchor="start" fill="#1d2433">problems</text>
-<text x="342" y="178" font-size="13" text-anchor="start" fill="#1d2433">info</text>
-<text x="342" y="196" font-size="13" text-anchor="start" fill="#1d2433">rules</text>
-<rect x="640" y="60" width="190" height="146" rx="8" fill="#fde3e0" stroke="#b3362b" stroke-width="1.5"/>
-<text x="735" y="80" font-size="13" font-weight="700" text-anchor="middle" fill="#1d2433">Problem</text>
-<line x1="640" y1="89" x2="830" y2="89" stroke="#b3362b"/>
-<text x="652" y="106" font-size="13" text-anchor="start" fill="#1d2433">code</text>
-<text x="652" y="124" font-size="13" text-anchor="start" fill="#1d2433">level</text>
-<text x="652" y="142" font-size="13" text-anchor="start" fill="#1d2433">title</text>
-<text x="652" y="160" font-size="13" text-anchor="start" fill="#1d2433">detail</text>
-<text x="652" y="178" font-size="13" text-anchor="start" fill="#1d2433">fix</text>
-<text x="652" y="196" font-size="13" text-anchor="start" fill="#1d2433">advice</text>
-<rect x="640" y="240" width="190" height="218" rx="8" fill="#dff3e6" stroke="#1f7a45" stroke-width="1.5"/>
-<text x="735" y="260" font-size="13" font-weight="700" text-anchor="middle" fill="#1d2433">FileInfo</text>
-<line x1="640" y1="269" x2="830" y2="269" stroke="#1f7a45"/>
-<text x="652" y="286" font-size="13" text-anchor="start" fill="#1d2433">type</text>
-<text x="652" y="304" font-size="13" text-anchor="start" fill="#1d2433">label</text>
-<text x="652" y="322" font-size="13" text-anchor="start" fill="#1d2433">name</text>
-<text x="652" y="340" font-size="13" text-anchor="start" fill="#1d2433">size</text>
-<text x="652" y="358" font-size="13" text-anchor="start" fill="#1d2433">width</text>
-<text x="652" y="376" font-size="13" text-anchor="start" fill="#1d2433">height</text>
-<text x="652" y="394" font-size="13" text-anchor="start" fill="#1d2433">orientation</text>
-<text x="652" y="412" font-size="13" text-anchor="start" fill="#1d2433">animated</text>
-<text x="652" y="430" font-size="13" text-anchor="start" fill="#1d2433">csv</text>
-<text x="652" y="448" font-size="13" text-anchor="start" fill="#1d2433">sheets</text>
-<rect x="920" y="220" width="190" height="200" rx="8" fill="#dff3e6" stroke="#1f7a45" stroke-width="1.5"/>
-<text x="1015" y="240" font-size="13" font-weight="700" text-anchor="middle" fill="#1d2433">CsvInfo</text>
-<line x1="920" y1="249" x2="1110" y2="249" stroke="#1f7a45"/>
-<text x="932" y="266" font-size="13" text-anchor="start" fill="#1d2433">encoding</text>
-<text x="932" y="284" font-size="13" text-anchor="start" fill="#1d2433">sure</text>
-<text x="932" y="302" font-size="13" text-anchor="start" fill="#1d2433">doubtful</text>
-<text x="932" y="320" font-size="13" text-anchor="start" fill="#1d2433">delimiter</text>
-<text x="932" y="338" font-size="13" text-anchor="start" fill="#1d2433">header</text>
-<text x="932" y="356" font-size="13" text-anchor="start" fill="#1d2433">rowCount</text>
-<text x="932" y="374" font-size="13" text-anchor="start" fill="#1d2433">preview</text>
-<text x="932" y="392" font-size="13" text-anchor="start" fill="#1d2433">fragile</text>
-<text x="932" y="410" font-size="13" text-anchor="start" fill="#1d2433">uneven</text>
-<rect x="920" y="450" width="190" height="74" rx="8" fill="#dff3e6" stroke="#1f7a45" stroke-width="1.5"/>
-<text x="1015" y="470" font-size="13" font-weight="700" text-anchor="middle" fill="#1d2433">SheetInfo</text>
-<line x1="920" y1="479" x2="1110" y2="479" stroke="#1f7a45"/>
-<text x="932" y="496" font-size="13" text-anchor="start" fill="#1d2433">name</text>
-<text x="932" y="514" font-size="13" text-anchor="start" fill="#1d2433">hidden</text>
-<rect x="330" y="500" width="190" height="128" rx="8" fill="#eceef3" stroke="#5b6478" stroke-width="1.5"/>
-<text x="425" y="520" font-size="13" font-weight="700" text-anchor="middle" fill="#1d2433">Rules</text>
-<line x1="330" y1="529" x2="520" y2="529" stroke="#5b6478"/>
-<text x="342" y="546" font-size="13" text-anchor="start" fill="#1d2433">types</text>
-<text x="342" y="564" font-size="13" text-anchor="start" fill="#1d2433">minKB</text>
-<text x="342" y="582" font-size="13" text-anchor="start" fill="#1d2433">maxKB</text>
-<text x="342" y="600" font-size="13" text-anchor="start" fill="#1d2433">image</text>
-<text x="342" y="618" font-size="13" text-anchor="start" fill="#1d2433">csv</text>
-<rect x="640" y="510" width="190" height="110" rx="8" fill="#eceef3" stroke="#5b6478" stroke-width="1.5"/>
-<text x="735" y="530" font-size="13" font-weight="700" text-anchor="middle" fill="#1d2433">ImageRules</text>
-<line x1="640" y1="539" x2="830" y2="539" stroke="#5b6478"/>
-<text x="652" y="556" font-size="13" text-anchor="start" fill="#1d2433">minWidth</text>
-<text x="652" y="574" font-size="13" text-anchor="start" fill="#1d2433">maxWidth</text>
-<text x="652" y="592" font-size="13" text-anchor="start" fill="#1d2433">minHeight</text>
-<text x="652" y="610" font-size="13" text-anchor="start" fill="#1d2433">maxHeight</text>
-<rect x="640" y="640" width="190" height="92" rx="8" fill="#eceef3" stroke="#5b6478" stroke-width="1.5"/>
-<text x="735" y="660" font-size="13" font-weight="700" text-anchor="middle" fill="#1d2433">CsvRules</text>
-<line x1="640" y1="669" x2="830" y2="669" stroke="#5b6478"/>
-<text x="652" y="686" font-size="13" text-anchor="start" fill="#1d2433">columns</text>
-<text x="652" y="704" font-size="13" text-anchor="start" fill="#1d2433">encoding</text>
-<text x="652" y="722" font-size="13" text-anchor="start" fill="#1d2433">delimiter</text>
-<polyline points="210,125.60000000000001 330,125.7" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="520,118.4 640,118.4" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="520,169.5 580,169.5 580,305.4 640,305.4" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="830,327.2 920,327" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="830,436.20000000000005 875,436.2 875,487 920,487" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="425,206 425,500" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="520,551.2 640,551.8" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="520,596 580,596 580,686 640,686" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
+<text x="20" y="32" font-size="19" font-weight="700" text-anchor="start" fill="#12221e">Data model: plain objects in memory, no database</text>
+<rect x="20" y="60" width="190" height="164" rx="8" fill="#fdeeb9" stroke="#8f6a00" stroke-width="1.5"/>
+<text x="115" y="80" font-size="13" font-weight="700" text-anchor="middle" fill="#12221e">FixedCopy</text>
+<line x1="20" y1="89" x2="210" y2="89" stroke="#8f6a00"/>
+<text x="32" y="106" font-size="13" text-anchor="start" fill="#12221e">file</text>
+<text x="32" y="124" font-size="13" text-anchor="start" fill="#12221e">original</text>
+<text x="32" y="142" font-size="13" text-anchor="start" fill="#12221e">changes</text>
+<text x="32" y="160" font-size="13" text-anchor="start" fill="#12221e">notes</text>
+<text x="32" y="178" font-size="13" text-anchor="start" fill="#12221e">csv</text>
+<text x="32" y="196" font-size="13" text-anchor="start" fill="#12221e">sheet</text>
+<text x="32" y="214" font-size="13" text-anchor="start" fill="#12221e">diagnosis</text>
+<rect x="330" y="60" width="190" height="146" rx="8" fill="#d3ebe4" stroke="#0e5a49" stroke-width="1.5"/>
+<text x="425" y="80" font-size="13" font-weight="700" text-anchor="middle" fill="#12221e">Diagnosis</text>
+<line x1="330" y1="89" x2="520" y2="89" stroke="#0e5a49"/>
+<text x="342" y="106" font-size="13" text-anchor="start" fill="#12221e">ok</text>
+<text x="342" y="124" font-size="13" text-anchor="start" fill="#12221e">canFix</text>
+<text x="342" y="142" font-size="13" text-anchor="start" fill="#12221e">decodable</text>
+<text x="342" y="160" font-size="13" text-anchor="start" fill="#12221e">problems</text>
+<text x="342" y="178" font-size="13" text-anchor="start" fill="#12221e">info</text>
+<text x="342" y="196" font-size="13" text-anchor="start" fill="#12221e">rules</text>
+<rect x="640" y="60" width="190" height="146" rx="8" fill="#fbdcd6" stroke="#a92a1c" stroke-width="1.5"/>
+<text x="735" y="80" font-size="13" font-weight="700" text-anchor="middle" fill="#12221e">Problem</text>
+<line x1="640" y1="89" x2="830" y2="89" stroke="#a92a1c"/>
+<text x="652" y="106" font-size="13" text-anchor="start" fill="#12221e">code</text>
+<text x="652" y="124" font-size="13" text-anchor="start" fill="#12221e">level</text>
+<text x="652" y="142" font-size="13" text-anchor="start" fill="#12221e">title</text>
+<text x="652" y="160" font-size="13" text-anchor="start" fill="#12221e">detail</text>
+<text x="652" y="178" font-size="13" text-anchor="start" fill="#12221e">fix</text>
+<text x="652" y="196" font-size="13" text-anchor="start" fill="#12221e">advice</text>
+<rect x="640" y="240" width="190" height="218" rx="8" fill="#e9eed9" stroke="#55702a" stroke-width="1.5"/>
+<text x="735" y="260" font-size="13" font-weight="700" text-anchor="middle" fill="#12221e">FileInfo</text>
+<line x1="640" y1="269" x2="830" y2="269" stroke="#55702a"/>
+<text x="652" y="286" font-size="13" text-anchor="start" fill="#12221e">type</text>
+<text x="652" y="304" font-size="13" text-anchor="start" fill="#12221e">label</text>
+<text x="652" y="322" font-size="13" text-anchor="start" fill="#12221e">name</text>
+<text x="652" y="340" font-size="13" text-anchor="start" fill="#12221e">size</text>
+<text x="652" y="358" font-size="13" text-anchor="start" fill="#12221e">width</text>
+<text x="652" y="376" font-size="13" text-anchor="start" fill="#12221e">height</text>
+<text x="652" y="394" font-size="13" text-anchor="start" fill="#12221e">orientation</text>
+<text x="652" y="412" font-size="13" text-anchor="start" fill="#12221e">animated</text>
+<text x="652" y="430" font-size="13" text-anchor="start" fill="#12221e">csv</text>
+<text x="652" y="448" font-size="13" text-anchor="start" fill="#12221e">sheets</text>
+<rect x="920" y="220" width="190" height="200" rx="8" fill="#e9eed9" stroke="#55702a" stroke-width="1.5"/>
+<text x="1015" y="240" font-size="13" font-weight="700" text-anchor="middle" fill="#12221e">CsvInfo</text>
+<line x1="920" y1="249" x2="1110" y2="249" stroke="#55702a"/>
+<text x="932" y="266" font-size="13" text-anchor="start" fill="#12221e">encoding</text>
+<text x="932" y="284" font-size="13" text-anchor="start" fill="#12221e">sure</text>
+<text x="932" y="302" font-size="13" text-anchor="start" fill="#12221e">doubtful</text>
+<text x="932" y="320" font-size="13" text-anchor="start" fill="#12221e">delimiter</text>
+<text x="932" y="338" font-size="13" text-anchor="start" fill="#12221e">header</text>
+<text x="932" y="356" font-size="13" text-anchor="start" fill="#12221e">rowCount</text>
+<text x="932" y="374" font-size="13" text-anchor="start" fill="#12221e">preview</text>
+<text x="932" y="392" font-size="13" text-anchor="start" fill="#12221e">fragile</text>
+<text x="932" y="410" font-size="13" text-anchor="start" fill="#12221e">uneven</text>
+<rect x="920" y="450" width="190" height="74" rx="8" fill="#e9eed9" stroke="#55702a" stroke-width="1.5"/>
+<text x="1015" y="470" font-size="13" font-weight="700" text-anchor="middle" fill="#12221e">SheetInfo</text>
+<line x1="920" y1="479" x2="1110" y2="479" stroke="#55702a"/>
+<text x="932" y="496" font-size="13" text-anchor="start" fill="#12221e">name</text>
+<text x="932" y="514" font-size="13" text-anchor="start" fill="#12221e">hidden</text>
+<rect x="330" y="500" width="190" height="128" rx="8" fill="#e8ecea" stroke="#5a6a64" stroke-width="1.5"/>
+<text x="425" y="520" font-size="13" font-weight="700" text-anchor="middle" fill="#12221e">Rules</text>
+<line x1="330" y1="529" x2="520" y2="529" stroke="#5a6a64"/>
+<text x="342" y="546" font-size="13" text-anchor="start" fill="#12221e">types</text>
+<text x="342" y="564" font-size="13" text-anchor="start" fill="#12221e">minKB</text>
+<text x="342" y="582" font-size="13" text-anchor="start" fill="#12221e">maxKB</text>
+<text x="342" y="600" font-size="13" text-anchor="start" fill="#12221e">image</text>
+<text x="342" y="618" font-size="13" text-anchor="start" fill="#12221e">csv</text>
+<rect x="640" y="510" width="190" height="110" rx="8" fill="#e8ecea" stroke="#5a6a64" stroke-width="1.5"/>
+<text x="735" y="530" font-size="13" font-weight="700" text-anchor="middle" fill="#12221e">ImageRules</text>
+<line x1="640" y1="539" x2="830" y2="539" stroke="#5a6a64"/>
+<text x="652" y="556" font-size="13" text-anchor="start" fill="#12221e">minWidth</text>
+<text x="652" y="574" font-size="13" text-anchor="start" fill="#12221e">maxWidth</text>
+<text x="652" y="592" font-size="13" text-anchor="start" fill="#12221e">minHeight</text>
+<text x="652" y="610" font-size="13" text-anchor="start" fill="#12221e">maxHeight</text>
+<rect x="640" y="640" width="190" height="92" rx="8" fill="#e8ecea" stroke="#5a6a64" stroke-width="1.5"/>
+<text x="735" y="660" font-size="13" font-weight="700" text-anchor="middle" fill="#12221e">CsvRules</text>
+<line x1="640" y1="669" x2="830" y2="669" stroke="#5a6a64"/>
+<text x="652" y="686" font-size="13" text-anchor="start" fill="#12221e">columns</text>
+<text x="652" y="704" font-size="13" text-anchor="start" fill="#12221e">encoding</text>
+<text x="652" y="722" font-size="13" text-anchor="start" fill="#12221e">delimiter</text>
+<polyline points="210,125.60000000000001 330,125.7" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="520,118.4 640,118.4" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="520,169.5 580,169.5 580,305.4 640,305.4" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="830,327.2 920,327" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="830,436.20000000000005 875,436.2 875,487 920,487" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="425,206 425,500" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="520,551.2 640,551.8" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="520,596 580,596 580,686 640,686" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
 <rect x="235.65" y="106" width="68.7" height="16" fill="#fff"/>
-<text x="270" y="118" font-size="12" text-anchor="middle" fill="#333b4f">of the copy</text>
+<text x="270" y="118" font-size="12" text-anchor="middle" fill="#12221e">of the copy</text>
 <rect x="551.35" y="99" width="57.300000000000004" height="16" fill="#fff"/>
-<text x="580" y="111" font-size="12" text-anchor="middle" fill="#333b4f">0 or more</text>
+<text x="580" y="111" font-size="12" text-anchor="middle" fill="#12221e">0 or more</text>
 <rect x="588.45" y="286" width="23.1" height="16" fill="#fff"/>
-<text x="600" y="298" font-size="12" text-anchor="middle" fill="#333b4f">one</text>
+<text x="600" y="298" font-size="12" text-anchor="middle" fill="#12221e">one</text>
 <rect x="849.2" y="308" width="51.6" height="16" fill="#fff"/>
-<text x="875" y="320" font-size="12" text-anchor="middle" fill="#333b4f">CSV only</text>
+<text x="875" y="320" font-size="12" text-anchor="middle" fill="#12221e">CSV only</text>
 <rect x="843.35" y="416" width="57.300000000000004" height="16" fill="#fff"/>
-<text x="872" y="428" font-size="12" text-anchor="middle" fill="#333b4f">workbooks</text>
+<text x="872" y="428" font-size="12" text-anchor="middle" fill="#12221e">workbooks</text>
 <rect x="436.25" y="348" width="91.5" height="16" fill="#fff"/>
-<text x="482" y="360" font-size="12" text-anchor="middle" fill="#333b4f">checked against</text>
+<text x="482" y="360" font-size="12" text-anchor="middle" fill="#12221e">checked against</text>
 <rect x="562.75" y="532" width="34.5" height="16" fill="#fff"/>
-<text x="580" y="544" font-size="12" text-anchor="middle" fill="#333b4f">image</text>
+<text x="580" y="544" font-size="12" text-anchor="middle" fill="#12221e">image</text>
 <rect x="596.45" y="667" width="23.1" height="16" fill="#fff"/>
-<text x="608" y="679" font-size="12" text-anchor="middle" fill="#333b4f">csv</text>
+<text x="608" y="679" font-size="12" text-anchor="middle" fill="#12221e">csv</text>
 </svg>
