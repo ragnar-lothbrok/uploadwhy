@@ -95,6 +95,7 @@ watcher.detach(); // when you remove the form</code></pre>
       <thead><tr><th scope="col">Event</th><th scope="col">When</th><th scope="col">detail</th></tr></thead>
       <tbody>
         <tr><td><code>uploadwhy:checked</code></td><td>Each chosen file has been checked</td><td><code>file</code>, <code>diagnosis</code></td></tr>
+        <tr><td><code>uploadwhy:failed</code></td><td>The browser could not read the file, for example because it was moved or is still syncing</td><td><code>file</code>, <code>message</code></td></tr>
         <tr><td><code>uploadwhy:fixed</code></td><td>The person chose "Use the fixed copy"</td><td><code>file</code>, <code>original</code>, <code>changes</code>, <code>diagnosis</code></td></tr>
       </tbody>
     </table>
@@ -102,6 +103,7 @@ watcher.detach(); // when you remove the form</code></pre>
     <pre tabindex="0"><code>input.addEventListener('uploadwhy:fixed', (e) =&gt; {
   const { file, original, changes, diagnosis } = e.detail;
 });</code></pre>
+    <p>Every chosen file ends in either <code>uploadwhy:checked</code> or <code>uploadwhy:failed</code>. Resetting the form removes the panel.</p>
     <p>After <code>uploadwhy:fixed</code> the input also fires <code>input</code> and <code>change</code>, so existing code sees the new file. Your own <code>change</code> handler runs for the first file too, before it has been checked. If you upload as soon as a file is chosen, wait for <code>uploadwhy:checked</code> and look at <code>diagnosis.ok</code>.</p>
   </section>
 

@@ -29,15 +29,17 @@ const csvTable = (rows) => h('div', { className: 'scroll', tabIndex: 0, role: 'r
 
 /** One panel shows one file: what is wrong, the fix, and the result. */
 export class Panel {
-  constructor(host, { rules = {}, useLabel = null, onfixed = null, onchecked = null, pdfScript = null } = {}) {
+  constructor(host, { rules = {}, useLabel = null, onfixed = null, onchecked = null, onfailed = null, pdfScript = null } = {}) {
     this.host = host;
     this.rules = rules;
     this.useLabel = useLabel;
     this.onfixed = onfixed;
     this.onchecked = onchecked;
+    this.onfailed = onfailed;
     this.pdfScript = pdfScript;
     this.urls = [];
     this.turn = 0;
+    this.job = 0;
     const root = host.shadowRoot || host.attachShadow({ mode: 'open' });
     const sheet = new CSSStyleSheet();
     sheet.replaceSync(css);
@@ -49,10 +51,14 @@ export class Panel {
 
   clear() {
     this.turn++;
-    this.urls.forEach((u) => URL.revokeObjectURL(u));
-    this.urls = [];
+    this.freeUrls();
     this.box.replaceChildren();
     this.live.textContent = '';
+  }
+
+  freeUrls() {
+    this.urls.forEach((u) => URL.revokeObjectURL(u));
+    this.urls = [];
   }
 
   url(file) {
@@ -75,7 +81,10 @@ export class Panel {
       this.onchecked?.(d);
       return d;
     } catch (e) {
-      if (turn === this.turn) this.box.replaceChildren(this.failure(e));
+      if (turn === this.turn) {
+        this.box.replaceChildren(this.failure(e));
+        this.onfailed?.(e);
+      }
       return null;
     }
   }
@@ -88,7 +97,13 @@ export class Panel {
   async recheck(change, focusId) {
     Object.assign(this.options, change);
     const turn = ++this.turn;
-    const d = await inspect(this.file, this.rules, { ...this.options, pdfScript: this.pdfScript, decodable: this.d.decodable });
+    let d;
+    try {
+      d = await inspect(this.file, this.rules, { ...this.options, pdfScript: this.pdfScript, decodable: this.d.decodable });
+    } catch (e) {
+      if (turn === this.turn) this.box.replaceChildren(this.failure(e));
+      return;
+    }
     if (turn !== this.turn) return;
     this.d = d;
     const stay = this.host.shadowRoot.activeElement?.id === focusId;
@@ -128,12 +143,26 @@ export class Panel {
     this.box.replaceChildren(...box.filter(Boolean));
   }
 
+  /** A new choice makes the old answer wrong, including one that is still being worked out. */
+  choose(change) {
+    Object.assign(this.options, change);
+    this.job++;
+    this.result.replaceChildren();
+    this.ready();
+  }
+
+  ready() {
+    const button = this.box.querySelector('#fix');
+    button.disabled = false;
+    button.textContent = 'Make a fixed copy';
+  }
+
   sheetChoice() {
     const { sheets } = this.d.info;
     if (!sheets || sheets.length < 2 || !this.d.canFix) return null;
     this.options.sheet ??= (sheets.find((s) => !s.hidden) || sheets[0]).name;
     return h('label', { className: 'field one', htmlFor: 'sheet' }, 'This workbook has more than one sheet. A CSV holds only one. Sheet to convert',
-      h('select', { id: 'sheet', onchange: (e) => { this.options.sheet = e.target.value; this.result.replaceChildren(); } },
+      h('select', { id: 'sheet', onchange: (e) => this.choose({ sheet: e.target.value }) },
         sheets.map((s) => h('option', { value: s.name, selected: s.name === this.options.sheet }, s.hidden ? `${s.name} (hidden)` : s.name))));
   }
 
@@ -141,7 +170,7 @@ export class Panel {
     const { info, rules, canFix } = this.d;
     if (!canFix || !TYPES[info.type].image || !info.width || !needsReshape(info.width, info.height, rules.image)) return null;
     const radio = (value, label, hint) => h('label', { className: 'radio' },
-      h('input', { type: 'radio', name: 'mode', value, checked: this.options.mode === value, onchange: () => { this.options.mode = value; this.result.replaceChildren(); } }),
+      h('input', { type: 'radio', name: 'mode', value, checked: this.options.mode === value, onchange: () => this.choose({ mode: value }) }),
       h('span', {}, h('b', {}, label), ` ${hint}`));
     return h('fieldset', {}, h('legend', {}, 'The picture is a different shape from the one the site wants'),
       radio('pad', 'Keep all of it', 'and add a white border'),
@@ -170,22 +199,25 @@ export class Panel {
 
   async fix() {
     const button = this.box.querySelector('#fix');
-    const turn = this.turn;
+    const { turn } = this;
+    const job = ++this.job;
+    const old = () => turn !== this.turn || job !== this.job;
     button.disabled = true;
     button.textContent = 'Working…';
     try {
       const r = await fixFile(this.file, this.d, { ...this.options, pdfScript: this.pdfScript });
-      if (turn !== this.turn) return;
+      if (old()) return;
       this.showResult(r);
     } catch (e) {
-      if (turn === this.turn) this.result.replaceChildren(this.failure(e));
+      if (old()) return;
+      this.result.replaceChildren(this.failure(e));
     }
-    button.disabled = false;
-    button.textContent = 'Make a fixed copy';
+    this.ready();
   }
 
   showResult(r) {
     const left = r.diagnosis.problems.filter((p) => p.level === 'error');
+    this.freeUrls();
     const href = this.url(r.file);
     const heading = h('h3', { tabIndex: -1, className: left.length ? 'bad' : 'good' }, left.length ? 'Fixed what could be fixed' : 'The fixed copy meets the rules');
     const image = TYPES[r.diagnosis.info.type].image;

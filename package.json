@@ -27,6 +27,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "samples": "node scripts/make-samples.mjs",
+    "diagrams": "node scripts/diagrams.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
     "start": "node scripts/serve.mjs",
     "test": "node --test --test-concurrency=3 --test-timeout=60000 \"test/*.test.mjs\""
   },

@@ -44,21 +44,23 @@ export const needsReshape = (w, h, rule) => !!planImage(w, h, rule)?.reshaped;
 
 /**
  * Finds a scale and quality whose encoded size lands between min and max bytes.
- * encode(k, quality) returns { size } or null when scale k breaks the pixel rules.
+ * encode(k, quality) returns { size }, or null when scale k breaks the pixel rules.
+ * A size of Infinity means the browser cannot save a picture this large, so a smaller scale is tried.
  */
 export async function searchSize(encode, { min = 0, max = Infinity, lossy = true }) {
-  const inRange = (r) => r.size >= min && r.size <= max;
+  const over = (r) => r.size > max || r.size === Infinity;
+  const inRange = (r) => r.size >= min && !over(r);
   const START = 0.92, LOW = 0.4;
   let best = null;
   const tryScale = async (k) => {
     const first = await encode(k, START);
     if (!first) return 'stop';
     if (inRange(first)) { best = first; return 'done'; }
-    const big = first.size > max;
+    const big = over(first);
     if (!lossy) return big ? 'big' : 'small';
     const edge = await encode(k, big ? LOW : 1);
     if (inRange(edge) && !big) best = edge;
-    if (big ? edge.size > max : edge.size < min) return big ? 'big' : 'small';
+    if (big ? over(edge) : edge.size < min) return big ? 'big' : 'small';
     let lo = big ? LOW : START, hi = big ? START : 1;
     if (inRange(edge)) best = edge;
     for (let i = 0; i < 7; i++) {
@@ -68,7 +70,7 @@ export async function searchSize(encode, { min = 0, max = Infinity, lossy = true
         best = r;
         // Keep moving toward the starting quality, which is a sensible middle.
         if (big) lo = q; else hi = q;
-      } else if (r.size > max) hi = q; else lo = q;
+      } else if (over(r)) hi = q; else lo = q;
     }
     return best ? 'done' : 'gap';
   };
@@ -108,7 +110,7 @@ export function fixCsv(bytes, rules, options = {}) {
     changedCount++;
     if (changed.length < 20) changed.push({ line: r.line, before: b, after: a });
   });
-  return { bytes: out, changed, changedCount, rowCount: c.rows.filter((r) => !isBlank(r)).length };
+  return { bytes: out, delimiter: swap ? to : c.delimiter, changed, changedCount, rowCount: c.rows.filter((r) => !isBlank(r)).length };
 }
 
 // ---- Browser only from here ----
@@ -174,7 +176,7 @@ async function convertWorkbook(file, rules, options) {
   if (sheet.merged) notes.push(`${plural(sheet.merged, 'group', 'groups')} of merged cells: the value is in the first cell and the others are empty.`);
   if (sheet.dropped) notes.push(`${plural(sheet.dropped, 'empty row was', 'empty rows were')} left out.`);
   return {
-    bytes: encodeUtf8(text, rules.csv.encoding === 'utf-8-bom'), type: 'csv', notes, sheet: sheet.name,
+    bytes: encodeUtf8(text, rules.csv.encoding === 'utf-8-bom'), type: 'csv', notes, sheet: sheet.name, delimiter: sheet.rows[0].length > 1 ? delimiter : null,
     changes: [`Converted the sheet "${sheet.name}" to CSV: ${plural(sheet.rows.length, 'row', 'rows')}, ${plural(sheet.rows[0].length, 'column', 'columns')}`],
   };
 }
@@ -221,8 +223,10 @@ async function shrinkPdf(file, info, rules, options) {
   return { bytes: r.bytes, type: 'pdf', changes, notes };
 }
 
-function hasTransparency(ctx, w, h) {
-  const d = ctx.getImageData(0, 0, w, h).data;
+/** Looks only at the picture itself, not at the empty border around it. */
+function hasTransparency(ctx, { width, height, dx, dy, dw, dh }) {
+  const x = Math.max(0, dx), y = Math.max(0, dy);
+  const d = ctx.getImageData(x, y, Math.min(width, dx + dw) - x, Math.min(height, dy + dh) - y).data;
   for (let i = 3; i < d.length; i += 4) if (d[i] < 250) return true;
   return false;
 }
@@ -240,13 +244,14 @@ async function fixImage(file, d, options) {
   let drawn = null;
   const encode = async (k, quality) => {
     const plan = planImage(bmp.width, bmp.height, rules.image, options.mode, k);
-    if (!plan || plan.width < 8 || plan.height < 8 || plan.width * plan.height > 1e8) return null;
+    if (!plan || plan.width < 8 || plan.height < 8) return null;
+    if (plan.width * plan.height > 1e8) return { size: Infinity };
     if (drawn !== k) {
       canvas.width = plan.width; canvas.height = plan.height;
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(bmp, plan.dx, plan.dy, plan.dw, plan.dh);
       if (type === 'jpg' || plan.reshaped) {
-        if (type === 'jpg' && info.type !== 'jpg' && !plan.reshaped) transparent ||= hasTransparency(ctx, plan.width, plan.height);
+        if (info.type !== 'jpg') transparent ||= hasTransparency(ctx, plan);
         // JPG has no transparency, and a border needs a colour. White goes behind the picture.
         ctx.globalCompositeOperation = 'destination-over';
         ctx.fillStyle = '#fff';
@@ -256,6 +261,8 @@ async function fixImage(file, d, options) {
       drawn = k;
     }
     const blob = await new Promise((r) => canvas.toBlob(r, mime, quality));
+    // Phones have a limit on the canvas size. A large picture that comes back empty is tried smaller.
+    if (!blob && plan.width * plan.height > 1e6) return { size: Infinity };
     if (!blob || blob.type !== mime) throw new FixError(`This browser cannot save ${type.toUpperCase()} images.`);
     return { size: blob.size, blob, plan };
   };
@@ -298,13 +305,14 @@ export async function fixFile(file, diagnosis, options = {}) {
     if (codes.includes('has-bom')) changes.push('Removed the hidden marker at the start');
     if (codes.includes('no-bom')) changes.push('Added the UTF-8 marker at the start');
     if (codes.includes('wrong-delimiter')) changes.push('Changed the column separator. Every value was compared and is the same');
-    out = { bytes: r.bytes, type: 'csv', changes, notes: [], csv: { changed: r.changed, changedCount: r.changedCount, rowCount: r.rowCount } };
+    out = { bytes: r.bytes, type: 'csv', delimiter: r.delimiter, changes, notes: [], csv: { changed: r.changed, changedCount: r.changedCount, rowCount: r.rowCount } };
   } else if (info.type === 'xlsx' && problems.some((p) => p.fix === CONVERT)) out = await convertWorkbook(file, rules, options);
   else if (info.type === 'pdf' && codes.includes('too-large')) out = await shrinkPdf(file, info, rules, options);
   else out = { bytes: file, type: info.type, changes: [], notes: ['Only the name changed. The content is the same.'] };
   const name = fixedName(file.name, out.type);
   if (codes.includes('wrong-extension')) out.changes.unshift(`Renamed to ${name}`);
   const fixed = new File([out.bytes], name, { type: TYPES[out.type].mime });
-  const after = await inspect(fixed, rules);
+  // The separator of the copy is known here, so it is not guessed again.
+  const after = await inspect(fixed, rules, out.delimiter ? { delimiter: out.delimiter } : {});
   return { file: fixed, original: file, changes: out.changes, notes: out.notes, csv: out.csv || null, sheet: out.sheet || null, diagnosis: after };
 }

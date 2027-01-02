@@ -130,11 +130,13 @@ export function diagnose(bytes, name, rulesInput, options = {}) {
 
   // Size
   const lossy = T.image && target && canOpen;
+  const becomesCsv = problems.some((p) => p.fix === 'Convert one sheet to CSV');
+  const later = { advice: 'Convert it first. The CSV will have a different size, and it is checked against the limit again.' };
   if (rules.maxKB && bytes.length > rules.maxKB * 1024) {
     const shrink = type === 'pdf' && found.pictures && !found.signed && options.pdfTool === true;
     add('too-large', 'The file is too large', `It is ${sizeText(bytes.length)}. The limit is ${nf(rules.maxKB)} KB.`, lossy
       ? { fix: 'Compress it, and make it smaller only if needed' }
-      : shrink ? { fix: 'Compress the pictures inside it' }
+      : becomesCsv ? later : shrink ? { fix: 'Compress the pictures inside it' }
         : { advice: type === 'pdf' && found.signed ? 'This PDF is digitally signed, and making it smaller would break the signature. Ask the sender for a smaller copy, or ask the site whether it can take a larger file.'
           : type === 'pdf' && !found.pictures && options.pdfTool === true ? 'This PDF has no scanned pages or photos to compress. Export it again with a smaller file size setting, or split it into parts.'
             : type === 'pdf' ? 'Export the PDF again with a smaller file size setting, scan at a lower resolution, or split it into parts.'
@@ -143,7 +145,7 @@ export function diagnose(bytes, name, rulesInput, options = {}) {
   if (rules.minKB && bytes.length < rules.minKB * 1024) {
     add('too-small', 'The file is too small', `It is ${sizeText(bytes.length)}. The minimum is ${nf(rules.minKB)} KB.`, lossy
       ? { fix: 'Save it at higher quality, and enlarge it only if needed' }
-      : { advice: 'Check that it is the right file and that it is complete. If it is a scan, scan it again at a higher resolution.' });
+      : becomesCsv ? later : { advice: 'Check that it is the right file and that it is complete. If it is a scan, scan it again at a higher resolution.' });
   }
 
   // Image shape

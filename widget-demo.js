@@ -4,6 +4,7 @@ const lines = [];
 const say = (text) => { lines.push(text); log.textContent = lines.slice(-6).join('\n'); };
 input.addEventListener('change', () => say(`change: the form holds ${input.files[0]?.name ?? 'no file'}`));
 input.addEventListener('uploadwhy:checked', (e) => say(`uploadwhy:checked: ${e.detail.diagnosis.ok ? 'meets the rules' : e.detail.diagnosis.problems.map((p) => p.code).join(', ')}`));
+input.addEventListener('uploadwhy:failed', (e) => say(`uploadwhy:failed: ${e.detail.message}`));
 input.addEventListener('uploadwhy:fixed', (e) => say(`uploadwhy:fixed: ${e.detail.file.name}, ${Math.round(e.detail.file.size / 1024)} KB`));
 document.getElementById('sample').addEventListener('click', async () => {
   const blob = await (await fetch('samples/holiday.jpg')).blob();

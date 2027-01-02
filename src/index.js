@@ -11,6 +11,7 @@ const attached = new WeakMap();
  * Watches a file input. When a chosen file breaks the rules, a panel appears under the input.
  * Events on the input (all bubble):
  *   uploadwhy:checked  detail { file, diagnosis }
+ *   uploadwhy:failed   detail { file, message }, when the browser could not read the file
  *   uploadwhy:fixed    detail { file, original, changes, diagnosis }
  * options.replace (default true): also put the fixed file into the input and fire "change".
  * options.showWhenOk (default false): show the panel for good files too.
@@ -26,21 +27,30 @@ export function attach(input, rulesInput, { replace = true, showWhenOk = false, 
   input.after(area);
   let ours = false;
   let turn = 0;
+  let panels = [];
+  const clear = () => {
+    turn++;
+    for (const p of panels) p.clear();
+    panels = [];
+    area.replaceChildren();
+  };
   const send = (name, detail) => input.dispatchEvent(new CustomEvent(name, { bubbles: true, detail }));
 
   const onchange = async () => {
     if (ours) return;
-    const mine = ++turn;
-    area.replaceChildren();
+    clear();
+    const mine = turn;
     for (const file of [...input.files]) {
       const host = document.createElement('div');
       host.style.marginTop = '1rem';
       host.hidden = true;
       area.append(host);
+      let failed = null;
       const panel = new Panel(host, {
         rules,
         pdfScript,
         useLabel: 'Use the fixed copy',
+        onfailed: (e) => { failed = e; },
         onfixed: (r) => {
           if (replace) {
             const dt = new DataTransfer();
@@ -58,18 +68,24 @@ export function attach(input, rulesInput, { replace = true, showWhenOk = false, 
           }
         },
       });
+      panels.push(panel);
       let current = file;
       const d = await panel.check(file);
       if (mine !== turn) return;
       host.hidden = !!d && !d.problems.length && !showWhenOk;
       if (d) send('uploadwhy:checked', { file, diagnosis: d });
+      else send('uploadwhy:failed', { file, message: failed?.message || 'The file could not be checked.' });
     }
   };
   input.addEventListener('change', onchange);
+  // A reset empties the input without a "change" event. The form may be replaced later, so listen on the document.
+  const onreset = (e) => { if (e.target === input.form) setTimeout(() => { if (!input.files.length) clear(); }); };
+  document.addEventListener('reset', onreset);
   const handle = {
     detach() {
-      turn++;
+      clear();
       input.removeEventListener('change', onchange);
+      document.removeEventListener('reset', onreset);
       area.remove();
       attached.delete(input);
     },

@@ -53,7 +53,9 @@ async function readXml(b, entries, name) {
 const all = (node, name) => [...node.getElementsByTagNameNS('*', name)];
 const child = (node, name) => [...node.children].find((c) => c.localName === name);
 // Phonetic hints (rPh) sit next to the text and are not part of it.
-const textOf = (node) => all(node, 't').filter((t) => !t.closest('rPh')).map((t) => t.textContent).join('');
+const textOf = (node) => all(node, 't').filter((t) => !t.closest('rPh')).map((t) => t.textContent).join('')
+  // Excel writes characters that XML cannot hold as codes, such as _x000D_.
+  .replace(/_x([0-9a-f]{4})_/gi, (_, code) => String.fromCharCode(parseInt(code, 16)));
 
 /** Lists the sheets of a workbook. */
 export async function openWorkbook(bytes) {

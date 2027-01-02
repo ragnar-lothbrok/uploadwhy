@@ -54,13 +54,14 @@ const shrink = (page, bytes, rules, options = { pdfScript: 'dist/uploadwhy-pdf.j
   } catch (e) { return { canFix: true, error: e.message }; }
 }, [[...bytes], rules, options]);
 
-test('a scanned PDF is brought under the limit and keeps its pages and text', async () => {
-  const page = await open();
-  for (const objectStreams of [false, true]) {
-    const original = await scanned({ objectStreams });
-    const before = await describe(original);
-    assert.ok(original.length > 2.4e6 && before.pictures.length === 3);
-    for (const maxKB of [1500, 600]) {
+// One test for each case, so that a slow machine has the full time limit for each.
+for (const objectStreams of [false, true]) {
+  for (const maxKB of [1500, 600]) {
+    test(`a scanned PDF is brought under ${maxKB} KB and keeps its pages and text${objectStreams ? ', with object streams' : ''}`, async () => {
+      const page = await open();
+      const original = await scanned({ objectStreams });
+      const before = await describe(original);
+      assert.ok(original.length > 2.4e6 && before.pictures.length === 3);
       const r = await shrink(page, original, { types: ['pdf'], maxKB });
       assert.equal(r.error, undefined);
       assert.deepEqual([r.fix, r.name, r.mime, r.left, r.same], ['Compress the pictures inside it', 'scan-fixed.pdf', 'application/pdf', [], true]);
@@ -86,11 +87,11 @@ test('a scanned PDF is brought under the limit and keeps its pages and text', as
         return [n, sky[2] > 150, hill[2] < 110];
       }, r.bytes);
       assert.deepEqual(ok, [3, true, true]);
-    }
+      assert.deepEqual(page.problems, []);
+      await page.close();
+    });
   }
-  assert.deepEqual(page.problems, []);
-  await page.close();
-});
+}
 
 test('quality is lowered before pixel size, and only as far as needed', async () => {
   const page = await open();

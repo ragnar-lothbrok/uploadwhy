@@ -24,56 +24,64 @@ It is for two groups of people:
 
 Nothing here stands in for an outside service. There are no accounts, no server calls and no scripts loaded from other sites. The people and addresses in the sample files are made up.
 
+## How to use it
+
+### If a site refused your file
+
+1. Open [the page](https://ragnar-lothbrok.github.io/uploadwhy/).
+2. Say what the site asks for. Pick a ready example such as "Passport style photo", or open the rules and type in the file type, the size in KB and, for a picture, the width and height. The form that refused you usually states these next to its upload button.
+3. Choose the file, or drop it on the page.
+4. Read what is wrong. Each problem has either a **Fix** or a **What to do**.
+5. Press **Make a fixed copy**, look at the before and after, and download the copy. Your own file is not changed.
+6. Upload the copy to the site.
+
+No file to hand? "Try a sample" on the page loads one of the invented files.
+
+![The result for a photo: the problems, a choice between a white border and a crop, the picture before and after, and a download button](docs/images/photo.png)
+
+An Excel workbook where a CSV is wanted works the same way. You choose the sheet and see the first rows before you download:
+
+![The result for a workbook: the sheet that was converted, notes about dates, and the first rows of the new CSV](docs/images/workbook.png)
+
+You can also send someone to the page with the rules filled in. Set them and choose "Copy a link with these rules".
+
+### If you run an upload form
+
+1. Copy [`dist/uploadwhy.js`](dist/uploadwhy.js) to your site.
+2. Load it, and write your rules on the file input:
+
+   ```html
+   <script src="/js/uploadwhy.js" defer></script>
+
+   <input type="file" name="photo" data-uploadwhy='{"types":["jpg","png"],"maxKB":500}'>
+   ```
+
+3. Choose a file that breaks a rule. The panel appears under the input. Nothing else in your form changes.
+
+[Add it to an upload form](#add-it-to-an-upload-form) has the events, the options and a way to stop a form from being sent with a bad file. [Rules](#rules) lists every rule.
+
+### If something does not work
+
+| What you see | Why, and what to do |
+| --- | --- |
+| No panel appears in your form | The file meets the rules, or the rules have a mistake. Open the browser console: a mistake is written there |
+| "Unknown rule" or "Unknown file type" | A name in the rules is misspelt. The message names it |
+| The input was added after the page loaded | Call `Uploadwhy.attachAll()`, or `attach` for that input |
+| A HEIC photo is not converted | This browser cannot open HEIC. Use Safari |
+| A large PDF gets advice but no fix | PDF shrinking is off until you add the second script, see [Shrinking PDFs](#shrinking-pdfs). Signed PDFs and PDFs without JPEG pictures are never shrunk |
+| No pictures in the before and after | Your Content Security Policy blocks them. Allow `blob:` in `img-src` |
+| The CSV shows odd letters | The encoding was guessed wrongly. Choose another one in the panel until the words look right |
+| The copy passes here and the site still refuses it | The site has a rule it does not publish. Ask the site |
+
 ## Architecture and design
 
 uploadwhy is a set of static files. There is no server of its own, no database and no account. Everything that touches a file runs in the browser of the person who chose it.
 
+The four diagrams below can be opened and edited in [draw.io](https://app.diagrams.net): they are the four pages of [`docs/diagrams/uploadwhy.drawio`](docs/diagrams/uploadwhy.drawio).
+
 ### Architecture diagram
 
-```mermaid
-flowchart TB
-  subgraph host["Static file host: GitHub Pages or your own site"]
-    static["HTML, CSS, scripts and sample files"]
-  end
-
-  subgraph browser["The person's browser. No file data leaves this box"]
-    page["The page: index.html and site.js"]
-    form["Your upload form: a file input"]
-    widget["The widget: attach and attachAll"]
-    panel["The panel: problems, preview, fixed copy"]
-    checks["Checks: sniff, rules, diagnose, csv"]
-    fixes["Fixes: fix and xlsx"]
-    pdfpart["The PDF part, optional second script"]
-    chosen["The chosen file, in memory"]
-    copy["The fixed copy, in memory"]
-  end
-
-  subgraph dev["On a developer's computer and in GitHub Actions"]
-    build["Build script"]
-    server["Local server"]
-    samples["Sample maker"]
-    tests["Tests, in Node and in Chrome"]
-  end
-
-  static -- "GET, static files only" --> page
-  static -- "GET, static files only" --> form
-  static -. "GET once, only when a PDF is shrunk" .-> pdfpart
-  page --> panel
-  form --> widget
-  widget --> panel
-  chosen --> panel
-  panel --> checks
-  panel --> fixes
-  fixes --> checks
-  fixes -. "only for PDFs" .-> pdfpart
-  fixes --> copy
-  copy -- "download link" --> page
-  copy -- "put back into the file input" --> form
-  build -- "writes dist" --> static
-  samples -- "writes samples" --> static
-  server -- "serves the folder locally" --> page
-  tests -- "drive the built scripts" --> page
-```
+![The static host sends files to the browser. In the browser, the page or your form passes the chosen file to the panel, which uses the checks and the fixes and holds the fixed copy. No file data leaves the browser.](docs/diagrams/architecture.svg)
 
 The only arrows that cross the edge of the browser point inwards, and they carry static files. Your form still sends the file to your own server when the person submits it. That step is yours and is not part of uploadwhy.
 
@@ -91,150 +99,26 @@ The only arrows that cross the edge of the browser point inwards, and they carry
 | Docs pages | An overview and a reference, plain HTML | `docs/` |
 | Build script | Bundles `src/` into the two scripts and writes the licence file | `scripts/build.mjs`, `scripts/licences.mjs` |
 | Local server | Serves the folder on your own computer for `npm start` and the tests | `scripts/serve.mjs` |
+| Diagram and picture makers | Write the draw.io file, the diagrams and the pictures in this README | `scripts/diagrams.mjs`, `scripts/screenshots.mjs` |
 | Sample maker | Draws the invented sample files | `scripts/make-samples.mjs`, `scripts/bytes.mjs`, `samples/` |
-| Tests | Six test files, one in Node alone and five that drive Chrome | `test/` |
+| Tests | Seven test files, one in Node alone and six that drive Chrome | `test/` |
 | Workflow | Builds, compares `dist` with the source, and runs the tests on each push | `.github/workflows/test.yml` |
 
 ### Main flows
 
-A person checks a file on the page:
+What happens to a file, on the page and in the widget:
 
-```mermaid
-sequenceDiagram
-  actor Person
-  participant Page as The page
-  participant Panel
-  participant Inspect as inspect and diagnose
-  participant Fix as fixFile
-
-  Person->>Page: Types in the rules and chooses a file
-  Page->>Panel: Set the rules, then check(file)
-  Panel->>Inspect: inspect(file, rules)
-  Inspect->>Inspect: Read the bytes, find the real type, compare with the rules
-  Inspect-->>Panel: Diagnosis with problems, each with a fix or advice
-  Panel-->>Person: What is wrong, in plain words
-  Person->>Panel: Make a fixed copy
-  Panel->>Fix: fixFile(file, diagnosis, options)
-  Fix->>Fix: Make a new file in memory
-  Fix->>Inspect: Check the copy against the same rules
-  Inspect-->>Fix: Diagnosis of the copy
-  Fix-->>Panel: Fixed copy, list of changes, notes
-  Panel-->>Person: Before and after, and a download link
-```
+![The bytes are read first. Empty, cut off, locked and unknown files are explained and not changed. Other files are compared with the rules. A problem that is safe to fix leads to a copy, which is checked again and then downloaded or put in the form. Anything else is explained.](docs/diagrams/file-flow.svg)
 
 A visitor chooses a file in a form that uses the widget:
 
-```mermaid
-sequenceDiagram
-  actor Visitor
-  participant Input as File input on your form
-  participant Widget as The widget
-  participant Panel
-  participant Site as Your page's own script
-
-  Visitor->>Input: Chooses a file
-  Input->>Widget: change event
-  Widget->>Panel: check(file), with the rules of this input
-  Panel-->>Widget: Diagnosis
-  Widget-->>Site: The checked event, with file and diagnosis
-  Panel-->>Visitor: The problems, shown under the input
-  Visitor->>Panel: Make a fixed copy
-  opt A PDF is being made smaller and the site gave pdfScript
-    Note over Panel: Loads the PDF script from the site, once
-  end
-  Panel-->>Visitor: The fixed copy and what changed
-  Visitor->>Panel: Use the fixed copy
-  Panel->>Widget: The fixed file
-  Widget->>Input: Replace the chosen file with the copy
-  Widget-->>Site: The fixed event, then input and change
-  Visitor->>Input: Submits the form, which is your own code
-```
+![The visitor chooses a file, the widget has the panel check it and sends uploadwhy:checked. The visitor makes a fixed copy and uses it, the widget puts it in the file input and sends uploadwhy:fixed, and the form is submitted as usual.](docs/diagrams/widget-flow.svg)
 
 ### Data model
 
 There is no database. The code works with a few plain objects, shown here as they are returned by `inspect`, `diagnose` and `fixFile`. The field tables are under [Using it from code](#using-it-from-code).
 
-```mermaid
-classDiagram
-  class Rules {
-    list types
-    number minKB
-    number maxKB
-    ImageRules image
-    CsvRules csv
-  }
-  class ImageRules {
-    number minWidth
-    number maxWidth
-    number minHeight
-    number maxHeight
-  }
-  class CsvRules {
-    list columns
-    string encoding
-    string delimiter
-  }
-  class Diagnosis {
-    boolean ok
-    boolean canFix
-    boolean decodable
-    list problems
-    FileInfo info
-    Rules rules
-  }
-  class Problem {
-    string code
-    string level
-    string title
-    string detail
-    string fix
-    string advice
-  }
-  class FileInfo {
-    string type
-    string label
-    string name
-    number size
-    number width
-    number height
-    number orientation
-    boolean animated
-    CsvInfo csv
-    list sheets
-  }
-  class CsvInfo {
-    string encoding
-    boolean sure
-    boolean doubtful
-    string delimiter
-    list header
-    number rowCount
-    list preview
-    object fragile
-    list uneven
-  }
-  class SheetInfo {
-    string name
-    boolean hidden
-  }
-  class FixedCopy {
-    File file
-    File original
-    list changes
-    list notes
-    object csv
-    string sheet
-    Diagnosis diagnosis
-  }
-  Rules *-- ImageRules
-  Rules *-- CsvRules
-  Diagnosis *-- "0..*" Problem
-  Diagnosis *-- FileInfo
-  Diagnosis --> Rules : the rules it was checked against
-  FileInfo o-- "0..1" CsvInfo : CSV files only
-  FileInfo o-- "0..*" SheetInfo : workbooks that can be converted
-  FixedCopy --> Diagnosis : a new diagnosis of the copy
-```
+![FixedCopy points to a Diagnosis. A Diagnosis has Problems, one FileInfo and the Rules. FileInfo has CsvInfo for CSV files and SheetInfo for workbooks. Rules hold ImageRules and CsvRules.](docs/diagrams/data-model.svg)
 
 Where state is kept:
 
@@ -326,21 +210,13 @@ To stop the server, press Ctrl+C in the terminal where it is running.
 
 It also warns about CSV values that a spreadsheet may change when the file is opened and saved: leading zeros, long numbers and dates that can be read two ways.
 
-## Quick start
-
-To check a file, open [the page](https://ragnar-lothbrok.github.io/uploadwhy/), say what the site asks for and choose the file. "No file to hand? Try a sample" loads one of the sample files.
-
-You can send people to the page with your rules filled in. Set the rules there and choose "Copy a link with these rules".
-
-To run the page on your own computer, see [Run it locally](#run-it-locally).
-
-### Browsers
+## Browsers
 
 The page and the widget need a current browser. They have been checked in Chrome on a computer and in Safari on an iPhone simulator. Firefox and Safari on a Mac have not been checked yet.
 
 ## Add it to an upload form
 
-Copy [`dist/uploadwhy.js`](dist/uploadwhy.js) (about 52 KB, 21 KB gzipped, no dependencies) to your site:
+Copy [`dist/uploadwhy.js`](dist/uploadwhy.js) (about 53 KB, 21 KB gzipped, no dependencies) to your site:
 
 ```html
 <script src="/js/uploadwhy.js" defer></script>
@@ -366,9 +242,23 @@ watcher.detach(); // when you remove the form
 | Event on the input | When | `detail` |
 | --- | --- | --- |
 | `uploadwhy:checked` | Each chosen file has been checked | `file`, `diagnosis` |
+| `uploadwhy:failed` | The browser could not read the file, for example because it was moved or is still syncing | `file`, `message` |
 | `uploadwhy:fixed` | The person chose to use the fixed copy | `file`, `original`, `changes`, `diagnosis` |
 
-After `uploadwhy:fixed` the input also fires `input` and `change`, so existing code sees the new file. Your own `change` handler runs for the first file too, before it has been checked. If you upload as soon as a file is chosen, wait for `uploadwhy:checked` and look at `diagnosis.ok`.
+After `uploadwhy:fixed` the input also fires `input` and `change`, so existing code sees the new file. Your own `change` handler runs for the first file too, before it has been checked. If you upload as soon as a file is chosen, wait for `uploadwhy:checked` and look at `diagnosis.ok`. Every chosen file ends in either `uploadwhy:checked` or `uploadwhy:failed`. Resetting the form removes the panel.
+
+To stop the form from being sent while the file breaks a rule, use the browser's own form check:
+
+```js
+const judge = (e) => {
+  input.setCustomValidity(e.detail.diagnosis.ok ? '' : 'This file does not meet the rules. See below.');
+};
+input.addEventListener('uploadwhy:checked', judge);
+input.addEventListener('uploadwhy:fixed', judge);
+input.addEventListener('change', () => { if (!input.files.length) input.setCustomValidity(''); });
+```
+
+Check the file on your server as well. Anything in a browser can be bypassed.
 
 | Option, third argument of `attach` | Default | Meaning |
 | --- | --- | --- |
@@ -394,7 +284,7 @@ What it does, in order, stopping as soon as the file fits:
 2. Saves the JPEG pictures inside it again at lower quality.
 3. Makes those pictures smaller in pixels, down to half their size and no further.
 
-Text you can select, links, form fields and the page size stay as they are. It refuses when the PDF is signed (the signature would break), locked, has no JPEG pictures, or cannot be made small enough without becoming hard to read. Pictures in four-colour print format and pictures stored in other ways than JPEG are left alone.
+Text you can select, links, form fields and the page size stay as they are. It refuses when the PDF is signed (the signature would break), locked, has no JPEG pictures, or cannot be made small enough without becoming hard to read. Pictures in print colours or special inks, and pictures stored in other ways than JPEG, are left alone, because saving them again would change their colours.
 
 To do the same work without the panel, see [Using it from code](#using-it-from-code).
 
@@ -534,6 +424,7 @@ When a file is empty, damaged, locked or unknown, nothing in it is offered a fix
 ## Limits
 
 - Encoding detection is a guess unless the file has a byte order mark or is valid UTF-8. Look at the preview before you use the copy.
+- Phones limit how large a picture the browser can save. A bigger one is made smaller in pixels, and the result says so.
 - HEIC conversion depends on the browser. Safari can open HEIC. Chrome and Firefox usually cannot. No decoder is bundled: the common one, libheif, is LGPL and adds more than a megabyte.
 - Saving an image again loses a little quality, except for PNG. It also drops hidden details such as date and location, and only the first frame of an animation is kept.
 - A very narrow size range with a fixed pixel size, such as 95 to 100 KB at exactly 600 × 400, may not be reachable. The page says so and does not pad the file.
@@ -555,7 +446,7 @@ npm run build   # writes dist/uploadwhy.js and dist/uploadwhy-pdf.js
 npm test        # every test
 ```
 
-`npm test` runs six files side by side. To run one of them:
+`npm test` runs seven files, three at a time. To run one of them:
 
 ```bash
 node --test test/core.test.mjs     # detection, rules and CSV, no browser
@@ -564,11 +455,14 @@ node --test test/page.test.mjs     # the page, the docs, keyboard use and networ
 node --test test/widget.test.mjs   # the widget, in Chrome
 node --test test/xlsx.test.mjs     # Excel workbook to CSV, in Chrome
 node --test test/pdf.test.mjs      # shrinking PDFs, in Chrome
+node --test test/gaps.test.mjs     # odd files, slow fixes, form resets and read errors, in Chrome
 ```
 
 There is no separate lint or type check step. The built script is committed, and the workflow in `.github/workflows/test.yml` fails if it does not match the source, so run `npm run build` before you commit.
 
 The sample files are made by `npm run samples`. They contain no real photos or people. The HEIC sample is made with a tool that comes with macOS, so on other systems the copy in the repo is kept.
+
+The diagrams are drawn by `scripts/diagrams.mjs`, which writes the draw.io file and the SVG files together. Change the script and run `npm run diagrams`. A test fails if they no longer match. `npm run screenshots` takes the pictures of the page again.
 
 | Path | What is there |
 | --- | --- |
@@ -586,6 +480,7 @@ The sample files are made by `npm run samples`. They contain no real photos or p
 | `index.html`, `site.js`, `site.css` | The page |
 | `widget.html`, `widget-demo.js` | The widget demo |
 | `docs/` | The docs pages, plain HTML and CSS |
+| `docs/diagrams/`, `docs/images/` | The draw.io file, the diagrams made from it and the pictures in this README |
 | `samples/`, `scripts/` | The sample files and the scripts that make them, and the small local server |
 | `test/` | The tests |
 

@@ -31,7 +31,7 @@ Then open http://127.0.0.1:4817/. `npm ci` installs esbuild for the build, playw
 npm test
 ```
 
-That runs everything. The six files can also be run one at a time:
+That runs everything. The seven files can also be run one at a time:
 
 | Command | What it covers |
 | --- | --- |
@@ -41,6 +41,7 @@ That runs everything. The six files can also be run one at a time:
 | `node --test test/widget.test.mjs` | The widget, its events and its result shapes |
 | `node --test test/xlsx.test.mjs` | Turning an Excel workbook into a CSV |
 | `node --test test/pdf.test.mjs` | Making scanned PDFs smaller, and the cases where it must refuse |
+| `node --test test/gaps.test.mjs` | Odd PDFs, very large pictures, slow fixes, form resets and files that cannot be read |
 
 Name new test files `something.test.mjs`. `test/helpers.mjs` is shared set-up, not a test.
 
@@ -58,7 +59,8 @@ Name new test files `something.test.mjs`. `test/helpers.mjs` is shared set-up, n
 | `src/panel.js`, `src/index.js` | The panel, the widget and the public functions |
 | `dist/uploadwhy.js`, `dist/uploadwhy-pdf.js` | The built scripts. Never edit them by hand |
 | `docs/` | The docs pages, plain HTML and CSS with no build step |
-| `scripts/` | The sample makers and the local server |
+| `docs/diagrams/` | The draw.io file and the SVG files. Both are written by `npm run diagrams`, so change `scripts/diagrams.mjs` |
+| `scripts/` | The sample, diagram and picture makers, and the local server |
 
 ## How the code is written
 

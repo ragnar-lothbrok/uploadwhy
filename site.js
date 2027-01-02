@@ -27,22 +27,25 @@ const SAMPLES = [
   ['contacts-workbook.xlsx', 'csv', 'An Excel workbook with three sheets'],
 ];
 const TYPE_CHOICES = ['jpg', 'png', 'webp', 'heic', 'pdf', 'csv', 'xlsx', 'docx', 'txt'];
-const IMAGES = ['jpg', 'png', 'webp', 'heic'];
+const IMAGES = ['jpg', 'png', 'webp', 'heic', 'gif', 'bmp', 'tiff', 'avif'];
 const form = $('rules');
 // The PDF part is fetched from this site the first time someone shrinks a PDF.
 const panel = new Uploadwhy.Panel($('panel'), { pdfScript: 'dist/uploadwhy-pdf.js' });
 let current = null;
 
 for (const [key, [label]] of Object.entries(PRESETS)) $('preset').add(new Option(label, key));
-for (const t of TYPE_CHOICES) {
+function addType(t) {
   const label = document.createElement('label');
   const box = Object.assign(document.createElement('input'), { type: 'checkbox', name: 'types', value: t });
   label.append(box, t.toUpperCase());
   $('types').append(label);
 }
+TYPE_CHOICES.forEach(addType);
 
 function fill(input) {
   const r = Uploadwhy.normalizeRules(input);
+  // A link can name a type that has no box yet, such as GIF.
+  for (const t of r.types) if (![...form.querySelectorAll('[name=types]')].some((b) => b.value === t)) addType(t);
   for (const box of form.querySelectorAll('[name=types]')) box.checked = r.types.includes(box.value);
   for (const k of ['minKB', 'maxKB']) form.elements[k].value = r[k] ?? '';
   for (const k of ['minWidth', 'maxWidth', 'minHeight', 'maxHeight']) form.elements[k].value = r.image[k] ?? '';

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 748" width="1200" height="748" role="img" aria-label="The widget in your upload form" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#4a5266"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="20" y="32" font-size="19" font-weight="700" text-anchor="start" fill="#1d2433">The widget in your upload form</text>
+<rect x="25" y="60" width="170" height="44" rx="8" fill="#eceef3" stroke="#5b6478" stroke-width="1.5"/>
+<text x="110" y="87" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">Visitor</text>
+<rect x="270" y="60" width="170" height="44" rx="8" fill="#dbe6ff" stroke="#2f4bc7" stroke-width="1.5"/>
+<text x="355" y="87" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">File input</text>
+<rect x="515" y="60" width="170" height="44" rx="8" fill="#dbe6ff" stroke="#2f4bc7" stroke-width="1.5"/>
+<text x="600" y="87" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">The widget</text>
+<rect x="760" y="60" width="170" height="44" rx="8" fill="#dbe6ff" stroke="#2f4bc7" stroke-width="1.5"/>
+<text x="845" y="87" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">The panel</text>
+<rect x="1005" y="60" width="170" height="44" rx="8" fill="#eceef3" stroke="#5b6478" stroke-width="1.5"/>
+<text x="1090" y="87" font-size="14" font-weight="700" text-anchor="middle" fill="#1d2433">Your own script</text>
+<polyline points="110,104 110,728" fill="none" stroke="#4a5266" stroke-width="1.5" stroke-dasharray="6 4"/>
+<polyline points="355,104 355,728" fill="none" stroke="#4a5266" stroke-width="1.5" stroke-dasharray="6 4"/>
+<polyline points="600,104 600,728" fill="none" stroke="#4a5266" stroke-width="1.5" stroke-dasharray="6 4"/>
+<polyline points="845,104 845,728" fill="none" stroke="#4a5266" stroke-width="1.5" stroke-dasharray="6 4"/>
+<polyline points="1090,104 1090,728" fill="none" stroke="#4a5266" stroke-width="1.5" stroke-dasharray="6 4"/>
+<polyline points="110,152 355,152" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="355,194 600,194" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="600,236 845,236" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="845,278 600,278" fill="none" stroke="#4a5266" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#tip)"/>
+<polyline points="600,320 1090,320" fill="none" stroke="#4a5266" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#tip)"/>
+<polyline points="845,362 110,362" fill="none" stroke="#4a5266" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#tip)"/>
+<polyline points="110,404 845,404" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="845,446 895,446 895,462 845,462" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="845,488 110,488" fill="none" stroke="#4a5266" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#tip)"/>
+<polyline points="110,530 845,530" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="845,572 600,572" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="600,614 355,614" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="600,656 1090,656" fill="none" stroke="#4a5266" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#tip)"/>
+<polyline points="110,698 355,698" fill="none" stroke="#4a5266" stroke-width="1.5" marker-end="url(#tip)"/>
+<rect x="189.6" y="133" width="85.8" height="16" fill="#fff"/>
+<text x="232.5" y="145" font-size="12" text-anchor="middle" fill="#333b4f">chooses a file</text>
+<rect x="457.4" y="175" width="40.2" height="16" fill="#fff"/>
+<text x="477.5" y="187" font-size="12" text-anchor="middle" fill="#333b4f">change</text>
+<rect x="679.6" y="217" width="85.8" height="16" fill="#fff"/>
+<text x="722.5" y="229" font-size="12" text-anchor="middle" fill="#333b4f">check the file</text>
+<rect x="693.85" y="259" width="57.300000000000004" height="16" fill="#fff"/>
+<text x="722.5" y="271" font-size="12" text-anchor="middle" fill="#333b4f">diagnosis</text>
+<rect x="699.5" y="301" width="291" height="16" fill="#fff"/>
+<text x="845" y="313" font-size="12" text-anchor="middle" fill="#333b4f">uploadwhy:checked, with the file and the diagnosis</text>
+<rect x="371.9" y="343" width="211.20000000000002" height="16" fill="#fff"/>
+<text x="477.5" y="355" font-size="12" text-anchor="middle" fill="#333b4f">what is wrong, shown under the input</text>
+<rect x="426.05" y="385" width="102.9" height="16" fill="#fff"/>
+<text x="477.5" y="397" font-size="12" text-anchor="middle" fill="#333b4f">Make a fixed copy</text>
+<rect x="902" y="446" width="171.3" height="16" fill="#fff"/>
+<text x="905" y="458" font-size="12" text-anchor="start" fill="#333b4f">make the copy, check it again</text>
+<rect x="400.4" y="469" width="154.20000000000002" height="16" fill="#fff"/>
+<text x="477.5" y="481" font-size="12" text-anchor="middle" fill="#333b4f">the copy, and what changed</text>
+<rect x="423.2" y="511" width="108.60000000000001" height="16" fill="#fff"/>
+<text x="477.5" y="523" font-size="12" text-anchor="middle" fill="#333b4f">Use the fixed copy</text>
+<rect x="679.6" y="553" width="85.8" height="16" fill="#fff"/>
+<text x="722.5" y="565" font-size="12" text-anchor="middle" fill="#333b4f">the fixed file</text>
+<rect x="426.05" y="595" width="102.9" height="16" fill="#fff"/>
+<text x="477.5" y="607" font-size="12" text-anchor="middle" fill="#333b4f">replaces the file</text>
+<rect x="762.2" y="637" width="165.6" height="16" fill="#fff"/>
+<text x="845" y="649" font-size="12" text-anchor="middle" fill="#333b4f">uploadwhy:fixed, then change</text>
+<rect x="183.9" y="679" width="97.2" height="16" fill="#fff"/>
+<text x="232.5" y="691" font-size="12" text-anchor="middle" fill="#333b4f">submits the form</text>
+</svg>

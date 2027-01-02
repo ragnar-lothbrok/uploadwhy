@@ -22,6 +22,7 @@ function findPictures(doc) {
     const filter = dict.lookup(N('Filter'));
     const only = filter instanceof PDFArray ? (filter.size() === 1 ? filter.lookup(0) : null) : filter;
     if (only !== N('DCTDecode')) continue;
+    if (!plainColours(dict)) continue;
     const jpeg = object.contents;
     const info = sniff(jpeg);
     // Four-colour print pictures and pictures with a rotation note are left as they are.
@@ -30,6 +31,18 @@ function findPictures(doc) {
     found.push({ ref, object, jpeg });
   }
   return found;
+}
+
+/**
+ * True when the browser shows the colours of this picture as the PDF does. Ink colours such as Separation,
+ * palettes and Lab would come out wrong, because the copy is always saved as plain red, green and blue.
+ */
+function plainColours(dict) {
+  const space = dict.lookup(N('ColorSpace'));
+  const kind = space instanceof PDFArray ? space.lookup(0) : space;
+  return ['DeviceGray', 'DeviceRGB', 'CalGray', 'CalRGB', 'ICCBased'].some((k) => kind === N(k))
+    // A list of see-through colours, and a note on how the JPEG stores colour, only fit the original picture.
+    && !(dict.lookup(N('Mask')) instanceof PDFArray) && !dict.has(N('DecodeParms'));
 }
 
 async function saveAgain(jpeg, scale, quality) {
@@ -97,7 +110,6 @@ export async function shrinkPdf(bytes, { softMax, hardMax = softMax }) {
       dict.set(N('ColorSpace'), N('DeviceRGB')); // the browser always writes three-colour JPEGs
       dict.set(N('BitsPerComponent'), PDFNumber.of(8));
       dict.set(N('Filter'), N('DCTDecode'));
-      dict.delete(N('DecodeParms'));
       doc.context.assign(p.ref, PDFRawStream.of(dict, made[i].bytes));
     });
     const out = await save(doc);
