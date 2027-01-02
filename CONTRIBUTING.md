@@ -31,7 +31,7 @@ Then open http://127.0.0.1:4817/. `npm ci` installs esbuild for the build, playw
 npm test
 ```
 
-That runs everything. The eight files can also be run one at a time:
+That runs everything. The twelve files can also be run one at a time:
 
 | Command | What it covers |
 | --- | --- |
@@ -42,6 +42,10 @@ That runs everything. The eight files can also be run one at a time:
 | `node --test test/xlsx.test.mjs` | Turning an Excel workbook into a CSV |
 | `node --test test/pdf.test.mjs` | Making scanned PDFs smaller, and the cases where it must refuse |
 | `node --test test/gaps.test.mjs` | Odd PDFs, very large pictures, slow fixes, form resets and files that cannot be read |
+| `node --test test/choices.test.mjs` | Crop position and column matching |
+| `node --test test/heic.test.mjs` | HEIC photos. The last test is skipped where the computer cannot decode HEVC |
+| `node --test test/xls.test.mjs` | Older Excel workbooks |
+| `node --test test/batch.test.mjs` | Several files at once, and the ZIP |
 | `node --test test/look.test.mjs` | The bench, light and dark, colour contrast, page titles, descriptions and the sitemap |
 
 Name new test files `something.test.mjs`. `test/helpers.mjs` is shared set-up, not a test.

@@ -67,7 +67,7 @@ export function parseCsv(text, delimiter, maxRows = Infinity) {
 
 export const isBlank = (row) => row.cells.length === 1 && row.cells[0] === '' && !row.quoted[0];
 
-function writeRow(row, delimiter) {
+export function writeRow(row, delimiter) {
   return row.cells.map((c, i) => (row.quoted[i] || c.includes(delimiter) || /["\r\n]/.test(c)
     ? `"${c.replaceAll('"', '""')}"` : c)).join(delimiter);
 }
@@ -110,9 +110,8 @@ const tests = {
 };
 
 /** Values a spreadsheet program is likely to change if the file is opened and saved. */
-export function findFragile(rows) {
-  const out = {};
-  for (const row of rows.slice(1)) {
+export function findFragile(rows, out = {}) {
+  for (const row of rows) {
     row.cells.forEach((raw) => {
       const v = raw.trim();
       if (v.length < 2 || v.length > 60) return;
@@ -124,6 +123,51 @@ export function findFragile(rows) {
     });
   }
   return out;
+}
+
+/** Collects what the checks need from the rows, without keeping the rows. */
+export function tally() {
+  const t = { header: [], lines: 0, preview: [], uneven: [], unevenCount: 0, fragile: {} };
+  t.add = (rows) => {
+    for (const row of rows) {
+      if (isBlank(row)) continue;
+      if (!t.lines++) t.header = row.cells.map((x) => x.trim()); else findFragile([row], t.fragile);
+      if (t.preview.length < 6) t.preview.push(row.cells);
+      if (row.cells.length !== t.header.length && ++t.unevenCount <= 50) t.uneven.push({ line: row.line, cells: row.cells.length });
+    }
+    return t;
+  };
+  return t;
+}
+
+/** Reads a large file a piece at a time, so that the memory it takes does not grow with the file. */
+export function scanCsv(bytes, encoding, delimiter, piece = 4 * 1024 * 1024) {
+  const t = tally();
+  const badQuotes = [];
+  let ok = true, doubtful = false, rest = '', line = 0, decoder = new TextDecoder(encoding, { fatal: true });
+  for (let at = 0; at < bytes.length; at += piece) {
+    const last = at + piece >= bytes.length;
+    const part = bytes.subarray(at, at + piece);
+    let text;
+    try { text = decoder.decode(part, { stream: !last }); } catch {
+      ok = false;
+      decoder = new TextDecoder(encoding);
+      text = decoder.decode(part, { stream: !last });
+    }
+    doubtful ||= /[\u0080-\u009f]/.test(text);
+    const parsed = parseCsv(rest + text, delimiter);
+    // The last row may go on in the next piece.
+    const open = last ? null : parsed.rows.pop();
+    rest = open ? (rest + text).slice(open.start) : '';
+    const start = line;
+    for (const row of parsed.rows) row.line += start;
+    line += open ? open.line - 1 : 0;
+    t.add(parsed.rows);
+    for (const n of parsed.badQuotes) if (!open || n < open.line) badQuotes.push(n + start);
+    // A quote that is still open after this much text is not going to close.
+    if (parsed.unterminated && (last || rest.length > piece * 2)) return { ...t, ok, doubtful, badQuotes, unterminated: parsed.unterminated + start };
+  }
+  return { ...t, ok, doubtful, badQuotes, unterminated: 0 };
 }
 
 /** Reads bytes in a given encoding. ok is false when the bytes do not fit it. */

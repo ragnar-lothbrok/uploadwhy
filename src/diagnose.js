@@ -1,8 +1,9 @@
 import { TYPES, sniff, extensionOf, typeForExtension } from './sniff.js';
-import { DELIMITERS, ENCODINGS, parseCsv, guessDelimiter, findFragile, decode, isBlank } from './csv.js';
+import { DELIMITERS, ENCODINGS, parseCsv, guessDelimiter, decode, scanCsv, tally } from './csv.js';
 import { normalizeRules } from './rules.js';
 
-const CSV_LIMIT = 25 * 1024 * 1024;
+const CSV_LIMIT = 25 * 1024 * 1024; // above this a CSV is checked in pieces and not changed
+const CSV_SCAN_LIMIT = 200 * 1024 * 1024;
 const nf = (n) => n.toLocaleString('en');
 const count = (n, one, many = one + 's') => `${nf(n)} ${n === 1 ? one : many}`;
 const list = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} or ${a.at(-1)}`);
@@ -19,6 +20,23 @@ export function outputType(type, rules, tooLarge) {
   return ['jpg', 'png', 'webp'].find(allowed) || null;
 }
 
+/**
+ * The headings a person matched by hand. choice is { "name the site wants": "heading in the file" }.
+ * A heading is used once, and only for a column that is really missing.
+ */
+export function matchColumns(cells, wanted, choice = {}) {
+  const header = cells.map((x) => x.trim());
+  const used = new Set();
+  const out = [];
+  for (const to of wanted) {
+    const index = header.includes(to) || !Object.hasOwn(choice, to) ? -1 : header.indexOf(choice[to]);
+    if (index < 0 || used.has(index) || wanted.includes(header[index])) continue;
+    used.add(index);
+    out.push({ index, from: header[index], to });
+  }
+  return out;
+}
+
 /** Splits text into the pieces the checks and the preview need. */
 export function readCsv(bytes, guess, rules, options = {}) {
   const encoding = options.encoding || guess.encoding;
@@ -28,10 +46,19 @@ export function readCsv(bytes, guess, rules, options = {}) {
   return { ...d, ...parsed, encoding, delimiter, bom: guess.bom, sure: options.encoding ? true : guess.sure };
 }
 
+/** The same answer for a file that is too large to hold as rows. The separator is judged from the first part. */
+function readLargeCsv(bytes, guess, rules, options) {
+  const encoding = options.encoding || guess.encoding;
+  const start = decode(bytes.subarray(0, 1 << 20), encoding).text;
+  const delimiter = options.delimiter || guessDelimiter(start, rules.csv.columns);
+  return { ...scanCsv(bytes, encoding, delimiter || ','), encoding, delimiter, bom: guess.bom, sure: options.encoding ? true : guess.sure };
+}
+
 /**
  * Finds out why a file would be rejected.
  * bytes: Uint8Array, name: file name, rules: see README.
  * options: { encoding, delimiter } chosen by the person, { decodable, width, height } what the browser found when it opened the image.
+ *          { columns } headings matched by hand, as { "name the site wants": "heading in the file" }.
  *          { convertible } false when the browser could not read the workbook.
  *          { pdfTool } true when the PDF part of this tool can be used to make a PDF smaller.
  */
@@ -114,8 +141,8 @@ export function diagnose(bytes, name, rulesInput, options = {}) {
       : `This is ${named(T.label)}. The site accepts ${wanted}.`;
     let fix = null, advice = null;
     if (T.image && target && canOpen) fix = `Convert it to ${target.toUpperCase()}`;
-    else if (type === 'heic') advice = `This browser cannot open HEIC photos. Open this page in Safari on an iPhone, iPad or Mac, where it can be converted. Or, on a Mac, open the photo in Preview and choose File, Export, JPEG. For new iPhone photos, choose Settings, Camera, Formats, Most Compatible.`;
-    else if (type === 'xlsx' && rules.types.includes('csv') && options.convertible !== false) fix = 'Convert one sheet to CSV';
+    else if (type === 'heic') advice = `This browser cannot open HEIC photos on this device. Open this page in Safari on an iPhone, iPad or Mac, where it can be converted. Or, on a Mac, open the photo in Preview and choose File, Export, JPEG. For new iPhone photos, choose Settings, Camera, Formats, Most Compatible.`;
+    else if (excel && rules.types.includes('csv') && options.convertible !== false) fix = 'Convert one sheet to CSV';
     else if (excel && rules.types.includes('csv')) advice = 'Renaming a workbook does not make it a CSV. Open it in Excel, Numbers or Google Sheets and save or download it as "CSV UTF-8". Only one sheet is saved, so check you are on the right one.';
     else if (type === 'html') advice = 'You may have saved a web page, such as a login or error page, instead of the file. Sign in to the site it came from and download it again.';
     else if (['docx', 'doc', 'pptx', 'ppt', 'xlsx', 'xls'].includes(type) && rules.types.includes('pdf')) advice = 'Open it in the app that made it and choose Export or Save as PDF.';
@@ -168,17 +195,18 @@ export function diagnose(bytes, name, rulesInput, options = {}) {
 
   // CSV content
   if (type === 'csv' && !found.truncated) {
-    if (bytes.length > CSV_LIMIT) {
-      add('not-checked', 'The rows were not checked', `CSV files over ${sizeText(CSV_LIMIT)} are too big to check here.`, { level: 'warning' });
+    if (bytes.length > CSV_SCAN_LIMIT) {
+      add('not-checked', 'The rows were not checked', `CSV files over ${sizeText(CSV_SCAN_LIMIT)} are too big to check here.`, { level: 'warning' });
       return done(false);
     }
-    const c = readCsv(bytes, found.text, rules, options);
+    const big = bytes.length > CSV_LIMIT;
+    const c = big ? readLargeCsv(bytes, found.text, rules, options) : readCsv(bytes, found.text, rules, options);
     const want = rules.csv;
-    const rows = c.rows.filter((r) => !isBlank(r));
-    const header = rows[0]?.cells.map((x) => x.trim()) || [];
+    const { header, lines, preview, uneven, unevenCount, fragile } = big ? c : tally().add(c.rows);
+    const before = problems.length;
     info.csv = {
       encoding: c.encoding, sure: c.sure && c.ok, doubtful: c.doubtful, delimiter: c.delimiter, header,
-      rowCount: Math.max(0, rows.length - 1), preview: rows.slice(0, 6).map((r) => r.cells), fragile: findFragile(rows),
+      rowCount: Math.max(0, lines - 1), preview, fragile,
     };
     if (!c.ok) {
       add('encoding-unreadable', 'Some characters could not be read', `The file does not fit ${ENCODINGS[c.encoding] || c.encoding}.`, {
@@ -204,25 +232,33 @@ export function diagnose(bytes, name, rulesInput, options = {}) {
         `This file uses a ${DELIMITERS[c.delimiter]}. The site needs a ${DELIMITERS[want.delimiter]}.`,
         quotesBad || !c.ok ? {} : { fix: `Change the separator to a ${DELIMITERS[want.delimiter]}` });
     }
-    const uneven = rows.filter((r) => r.cells.length !== header.length);
-    if (uneven.length) {
-      info.csv.uneven = uneven.slice(0, 50).map((r) => ({ line: r.line, cells: r.cells.length }));
-      const shown = uneven.slice(0, 5).map((r) => `line ${nf(r.line)} has ${nf(r.cells.length)}`).join(', ');
-      add('uneven-rows', `${count(uneven.length, 'row')} ${uneven.length === 1 ? 'has' : 'have'} the wrong number of columns`,
-        `The heading row has ${nf(header.length)}, but ${shown}${uneven.length > 5 ? ', and more' : ''}.`, {
+    if (unevenCount) {
+      info.csv.uneven = uneven;
+      const shown = uneven.slice(0, 5).map((r) => `line ${nf(r.line)} has ${nf(r.cells)}`).join(', ');
+      add('uneven-rows', `${count(unevenCount, 'row')} ${unevenCount === 1 ? 'has' : 'have'} the wrong number of columns`,
+        `The heading row has ${nf(header.length)}, but ${shown}${unevenCount > 5 ? ', and more' : ''}.`, {
           advice: 'Open the file and check these lines. A missing or extra separator is the usual cause. Only you can tell which value belongs where, so this is not changed for you.',
         });
     }
     const missing = want.columns.filter((x) => !header.includes(x));
     if (missing.length) {
+      info.csv.missing = missing;
+      const matched = quotesBad || !c.ok ? [] : matchColumns(header, want.columns, options.columns);
+      const open = missing.filter((m) => !matched.some((x) => x.to === m));
       const near = missing.map((m) => [m, header.find((h) => h.toLowerCase().replace(/[\s_-]/g, '') === m.toLowerCase().replace(/[\s_-]/g, ''))]).filter((x) => x[1]);
       add('missing-columns', `${count(missing.length, 'column')} ${missing.length === 1 ? 'is' : 'are'} missing`,
         `Not found: ${missing.join(', ')}. The file has: ${header.join(', ') || 'no columns'}.`, {
-          advice: near.length ? `Rename ${near.map(([m, h]) => `"${h}" to "${m}"`).join(', ')} if they mean the same thing.${near.length < missing.length ? ' Add the others.' : ''}`
+          fix: matched.length ? `Rename ${matched.map((x) => `"${x.from}" to "${x.to}"`).join(', ')}` : null,
+          advice: !open.length ? null : matched.length ? `Still missing: ${open.join(', ')}. Match or add ${open.length === 1 ? 'it' : 'them'}.` : near.length ? `Rename ${near.map(([m, h]) => `"${h}" to "${m}"`).join(', ')} if they mean the same thing.${near.length < missing.length ? ' Add the others.' : ''}`
             : 'Add the missing columns in your spreadsheet, or rename the ones that mean the same thing.',
         });
     }
-    if (rows.length === 1) add('no-rows', 'There are no rows under the headings', 'The site will have nothing to import.', { level: 'warning' });
+    if (lines === 1) add('no-rows', 'There are no rows under the headings', 'The site will have nothing to import.', { level: 'warning' });
+    if (big) {
+      for (const p of problems.slice(before)) {
+        if (p.fix) Object.assign(p, { fix: null, advice: `This file is over ${sizeText(CSV_LIMIT)}, which is too big to change here. Split it into parts that each keep the heading row, or correct it in the app it came from.` });
+      }
+    }
   }
 
   return done(damaged || found.locked || type === 'unknown');

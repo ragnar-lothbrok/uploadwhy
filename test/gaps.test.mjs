@@ -283,8 +283,8 @@ test('the diagrams match their script, the code, and the files they name', async
   const page = await open();
   const shape = await page.evaluate(async ([uneven, book, csv]) => {
     const k = (...o) => [...new Set(o.flatMap((x) => Object.keys(x)))].sort();
-    const see = (bytes, name) => Uploadwhy.inspect(new File([new Uint8Array(bytes)], name), { types: ['csv'] });
-    const a = await see(uneven, 'a.csv'), b = await see(book, 'b.xlsx'), c = await see(csv, 'c.csv');
+    const see = (bytes, name, more) => Uploadwhy.inspect(new File([new Uint8Array(bytes)], name), { types: ['csv'], ...more });
+    const a = await see(uneven, 'a.csv', { csv: { columns: ['phone'] } }), b = await see(book, 'b.xlsx'), c = await see(csv, 'c.csv');
     const file = new File([new Uint8Array(csv)], 'c.csv');
     return { FixedCopy: k(await Uploadwhy.fixFile(file, c)), Diagnosis: k(a), Problem: k(a.problems[0]), FileInfo: k(a.info, b.info), CsvInfo: k(a.info.csv),
       SheetInfo: k(b.info.sheets[0]), Rules: k(a.rules), ImageRules: k(a.rules.image), CsvRules: k(a.rules.csv) };

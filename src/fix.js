@@ -1,6 +1,7 @@
 import { TYPES, extensionOf, typeForExtension, sniff } from './sniff.js';
-import { encodeUtf8, isBlank, parseCsv, writeCsv } from './csv.js';
-import { diagnose, outputType, readCsv, sizeText } from './diagnose.js';
+import { encodeUtf8, isBlank, parseCsv, writeCsv, writeRow } from './csv.js';
+import { diagnose, matchColumns, outputType, readCsv, sizeText } from './diagnose.js';
+import { decodeHeic } from './heic.js';
 import { XlsxError, openWorkbook, readSheet } from './xlsx.js';
 
 /** An expected failure with a message that is safe to show. */
@@ -21,8 +22,9 @@ const clamp = (v, lo, hi) => Math.min(hi || Infinity, Math.max(lo || 1, v));
  * Picks the new canvas size and where the picture sits on it.
  * The picture is never stretched. If its shape cannot fit the rules, mode decides:
  * "pad" keeps the whole picture and adds a border, "crop" fills the frame and trims the edges.
+ * at says which part a crop keeps: 0 is the left or the top, 0.5 the middle, 1 the right or the bottom.
  */
-export function planImage(w, h, rule = {}, mode = 'pad', k = 1) {
+export function planImage(w, h, rule = {}, mode = 'pad', k = 1, at = 0.5) {
   const { minWidth, maxWidth, minHeight, maxHeight } = rule;
   const lo = Math.max((minWidth || 1) / w, (minHeight || 1) / h);
   const hi = Math.min((maxWidth || Infinity) / w, (maxHeight || Infinity) / h);
@@ -36,7 +38,8 @@ export function planImage(w, h, rule = {}, mode = 'pad', k = 1) {
   if (width < (minWidth || 1) || height < (minHeight || 1) || width > (maxWidth || Infinity) || height > (maxHeight || Infinity)) return null;
   const s = mode === 'crop' ? Math.max(width / w, height / h) : Math.min(width / w, height / h);
   const dw = Math.round(w * s), dh = Math.round(h * s);
-  return { width, height, dw, dh, dx: Math.round((width - dw) / 2), dy: Math.round((height - dh) / 2), reshaped: true, enlarged: s > 1.001 };
+  const keep = mode === 'crop' ? Math.min(1, Math.max(0, Number(at) || 0)) : 0.5;
+  return { width, height, dw, dh, dx: Math.round((width - dw) * keep), dy: Math.round((height - dh) * keep), reshaped: true, enlarged: s > 1.001 };
 }
 
 /** True when the picture's shape cannot meet the rules without a border or a crop. */
@@ -92,7 +95,17 @@ export function fixCsv(bytes, rules, options = {}) {
   if (!c.ok) throw new FixError('Some characters do not fit this encoding. Choose another one.');
   const to = rules.csv.delimiter && c.delimiter ? rules.csv.delimiter : c.delimiter;
   const swap = to !== c.delimiter && !c.unterminated && !c.badQuotes.length;
-  const text = swap ? writeCsv(c.rows, to) : c.text;
+  let source = c.text, rows = c.rows;
+  const at = rows.findIndex((r) => !isBlank(r));
+  const renamed = c.unterminated || c.badQuotes.length || at < 0 ? [] : matchColumns(rows[at].cells, rules.csv.columns, options.columns);
+  if (renamed.length) {
+    const old = rows[at], cells = [...old.cells];
+    for (const { index, to: name } of renamed) cells[index] = name;
+    const row = { ...old, cells };
+    source = source.slice(0, old.start) + writeRow(row, c.delimiter || ',') + source.slice(old.end);
+    rows = rows.with(at, row);
+  }
+  const text = swap ? writeCsv(rows, to) : source;
   const out = encodeUtf8(text, rules.csv.encoding === 'utf-8-bom' || (rules.csv.encoding === null && c.bom));
   // What the site would have seen, against what it will see now.
   const reader = rules.csv.encoding ? 'utf-8' : c.encoding;
@@ -110,7 +123,7 @@ export function fixCsv(bytes, rules, options = {}) {
     changedCount++;
     if (changed.length < 20) changed.push({ line: r.line, before: b, after: a });
   });
-  return { bytes: out, delimiter: swap ? to : c.delimiter, changed, changedCount, rowCount: c.rows.filter((r) => !isBlank(r)).length };
+  return { bytes: out, renamed, delimiter: swap ? to : c.delimiter, changed, changedCount, rowCount: c.rows.filter((r) => !isBlank(r)).length };
 }
 
 // ---- Browser only from here ----
@@ -119,7 +132,8 @@ export async function decodeImage(file) {
   try {
     return await createImageBitmap(file, { imageOrientation: 'from-image' });
   } catch {
-    return null;
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    return sniff(bytes.subarray(0, 4096)).type === 'heic' ? decodeHeic(bytes) : null;
   }
 }
 
@@ -142,7 +156,7 @@ export async function inspect(file, rules, options = {}) {
   // PDFs can be made smaller only where the site has put the PDF part of this tool on the page, or said where it is.
   const pdfTool = !!(globalThis.UploadwhyPdf || options.pdfScript);
   let d = diagnose(bytes, file.name, rules, { ...options, decodable, width, height, pdfTool });
-  if (d.info.type === 'xlsx' && d.problems.some((p) => p.fix === CONVERT)) {
+  if (['xlsx', 'xls'].includes(d.info.type) && d.problems.some((p) => p.fix === CONVERT)) {
     // Only offer the conversion if the workbook really opens here.
     try {
       d.info.sheets = (await openWorkbook(bytes)).sheets.map(({ name, hidden }) => ({ name, hidden }));
@@ -243,7 +257,7 @@ async function fixImage(file, d, options) {
   let transparent = false;
   let drawn = null;
   const encode = async (k, quality) => {
-    const plan = planImage(bmp.width, bmp.height, rules.image, options.mode, k);
+    const plan = planImage(bmp.width, bmp.height, rules.image, options.mode, k, options.at);
     if (!plan || plan.width < 8 || plan.height < 8) return null;
     if (plan.width * plan.height > 1e8) return { size: Infinity };
     if (drawn !== k) {
@@ -305,8 +319,9 @@ export async function fixFile(file, diagnosis, options = {}) {
     if (codes.includes('has-bom')) changes.push('Removed the hidden marker at the start');
     if (codes.includes('no-bom')) changes.push('Added the UTF-8 marker at the start');
     if (codes.includes('wrong-delimiter')) changes.push('Changed the column separator. Every value was compared and is the same');
+    for (const { from, to } of r.renamed) changes.push(`Renamed the heading "${from}" to "${to}"`);
     out = { bytes: r.bytes, type: 'csv', delimiter: r.delimiter, changes, notes: [], csv: { changed: r.changed, changedCount: r.changedCount, rowCount: r.rowCount } };
-  } else if (info.type === 'xlsx' && problems.some((p) => p.fix === CONVERT)) out = await convertWorkbook(file, rules, options);
+  } else if (['xlsx', 'xls'].includes(info.type) && problems.some((p) => p.fix === CONVERT)) out = await convertWorkbook(file, rules, options);
   else if (info.type === 'pdf' && codes.includes('too-large')) out = await shrinkPdf(file, info, rules, options);
   else out = { bytes: file, type: info.type, changes: [], notes: ['Only the name changed. The content is the same.'] };
   const name = fixedName(file.name, out.type);

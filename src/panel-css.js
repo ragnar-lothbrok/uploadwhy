@@ -34,6 +34,10 @@ p{margin:.35em 0}
 figure{margin:0;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
 img,.sheet{box-shadow:0 2px 5px #0005}
 img{display:block;max-width:100%;max-height:250px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/16px 16px}
+.photo{position:relative;display:block;max-width:100%}.frame{position:absolute;outline:3px solid var(--tag);outline-offset:-3px;box-shadow:0 0 0 99em #000a}
+.photo{overflow:hidden}
+.slide{display:grid;gap:.3em;font-weight:600;font-size:.94em;padding:.5em 0}.slide[hidden]{display:none}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--accent);cursor:pointer}
 .sheet{display:grid;place-content:end start;width:7.6em;height:9.6em;padding:.6em;color:#12221e;background:linear-gradient(225deg,transparent 1.35em,#fbfcfb 0);font:800 1.25em/1 "Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;box-shadow:none;position:relative}
 .sheet::before{content:"";position:absolute;top:0;right:0;border:.95em solid #c2ccc8;border-top-color:transparent;border-right-color:transparent}
 .sheet::after{content:"";position:absolute;inset:2.3em .7em 2.2em;background:repeating-linear-gradient(#9aaaa4 0 2px,transparent 2px .62em)}

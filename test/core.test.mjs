@@ -122,7 +122,8 @@ test('Excel renamed to .csv can be converted, older and unreadable workbooks can
   expectProblem(sample('contacts-excel.csv'), 'contacts.csv', CSV, 'excel-as-csv', false, { convertible: false });
   expectProblem(sample('contacts-excel.csv'), 'contacts.xlsx', { types: ['pdf'] }, 'type-not-allowed', false);
   const old = Buffer.concat([Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]), Buffer.alloc(100), Buffer.from('Workbook', 'utf16le')]);
-  expectProblem(new Uint8Array(old), 'contacts.csv', CSV, 'excel-as-csv', false);
+  expectProblem(new Uint8Array(old), 'contacts.csv', CSV, 'excel-as-csv', true);
+  expectProblem(new Uint8Array(old), 'contacts.csv', CSV, 'excel-as-csv', false, { convertible: false });
   expectProblem(sample('contacts-excel.csv'), 'contacts.csv', { types: ['csv', 'xlsx'] }, 'wrong-extension', true);
 });
 

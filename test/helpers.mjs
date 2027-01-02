@@ -24,3 +24,9 @@ export async function open(path = '', options = {}) {
   return page;
 }
 export const buffer = (n) => readFileSync(new URL(`../samples/${n}`, import.meta.url));
+
+/** Whether this Chrome can decode the HEVC frames a HEIC photo is made of. It depends on the computer. */
+export const opensHeic = (page) => page.evaluate(async () => {
+  if (!globalThis.VideoDecoder) return false;
+  return (await VideoDecoder.isConfigSupported({ codec: 'hvc1.3.e.L90.b0', codedWidth: 480, codedHeight: 640 })).supported;
+});

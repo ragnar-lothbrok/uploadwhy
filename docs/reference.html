@@ -65,6 +65,7 @@ watcher.detach(); // when you remove the form</code></pre>
       <tbody>
         <tr><td><code>replace</code></td><td><code>true</code></td><td>Put the fixed file into the input. With <code>false</code> you only get the event</td></tr>
         <tr><td><code>showWhenOk</code></td><td><code>false</code></td><td>Show the panel for files that pass as well</td></tr>
+        <tr><td><code>wording</code></td><td>none</td><td>Your own words for a problem: <code>{ 'too-large': { advice: 'Ask our help desk.' } }</code>. The parts are <code>title</code>, <code>detail</code>, <code>fix</code> and <code>advice</code>. <code>{name}</code>, <code>{size}</code>, <code>{minKB}</code> and <code>{maxKB}</code> are filled in, and <code>{text}</code> is the standard text. On the input, use <code>data-uploadwhy-wording</code></td></tr>
         <tr><td><code>pdfScript</code></td><td>none</td><td>Address of <code>uploadwhy-pdf.js</code> on your site. Give it to let people shrink PDFs, see <a href="#pdf">Shrinking PDFs</a></td></tr>
       </tbody>
     </table>
@@ -152,6 +153,8 @@ if (!diagnosis.ok &amp;&amp; diagnosis.canFix) {
         <tr><td><code>encoding</code></td><td><code>inspect</code>, <code>diagnose</code>, <code>fixFile</code></td><td>Read the CSV in this encoding instead of guessing, for example <code>"windows-1251"</code>. Give the same value to <code>inspect</code> and <code>fixFile</code></td></tr>
         <tr><td><code>delimiter</code></td><td><code>inspect</code>, <code>diagnose</code>, <code>fixFile</code></td><td>Read the CSV with this separator instead of guessing: a comma, semicolon, tab or pipe character. Give the same value to both</td></tr>
         <tr><td><code>mode</code></td><td><code>fixFile</code></td><td>When the picture has a different shape from the rules: <code>"pad"</code> (default) adds a white border, <code>"crop"</code> trims the edges</td></tr>
+        <tr><td><code>at</code></td><td><code>fixFile</code></td><td>With <code>"crop"</code>, which part to keep: 0 is the left or the top, 0.5 (default) the middle, 1 the right or the bottom</td></tr>
+        <tr><td><code>columns</code></td><td><code>inspect</code>, <code>fixFile</code></td><td>Headings that mean the same as a missing column, as <code>{ "email": "E-mail address" }</code>: the name the site wants, then the heading in the file. Give the same value to both</td></tr>
         <tr><td><code>sheet</code></td><td><code>fixFile</code></td><td>Name of the workbook sheet to convert to CSV. Without it, the first sheet that is not hidden</td></tr>
         <tr><td><code>pdfScript</code></td><td><code>inspect</code>, <code>fixFile</code></td><td>Address of <code>uploadwhy-pdf.js</code>. Give the same value to both. Without it a PDF is not offered a fix, unless the script is already on the page</td></tr>
       </tbody>
@@ -214,6 +217,7 @@ if (!diagnosis.ok &amp;&amp; diagnosis.canFix) {
         <tr><td><code>preview</code></td><td>The first six rows, including the headings</td></tr>
         <tr><td><code>fragile</code></td><td>Values a spreadsheet may change: <code>leadingZeros</code>, <code>longNumbers</code>, <code>dates</code> and <code>shortened</code>, each with <code>count</code>, <code>example</code> and <code>line</code></td></tr>
         <tr><td><code>uneven</code></td><td>Only when rows are uneven: up to 50 entries with <code>line</code> and <code>cells</code></td></tr>
+        <tr><td><code>missing</code></td><td>Only when columns are missing: their names</td></tr>
       </tbody>
     </table>
     </div>
@@ -264,8 +268,8 @@ if (!diagnosis.ok &amp;&amp; diagnosis.canFix) {
         <tr><td><code>damaged</code></td><td>error</td><td>No. The end is missing or the image cannot be opened</td></tr>
         <tr><td><code>locked</code></td><td>error</td><td>No. A password or encryption</td></tr>
         <tr><td><code>unknown-type</code></td><td>error</td><td>No</td></tr>
-        <tr><td><code>type-not-allowed</code></td><td>error</td><td>Images the browser can open, if JPG, PNG or WebP is allowed. An <code>.xlsx</code> workbook, if CSV is allowed</td></tr>
-        <tr><td><code>excel-as-csv</code></td><td>error</td><td>Yes for <code>.xlsx</code>, by converting one sheet. No for the older <code>.xls</code></td></tr>
+        <tr><td><code>type-not-allowed</code></td><td>error</td><td>Images the browser can open, if JPG, PNG or WebP is allowed. An Excel workbook, if CSV is allowed</td></tr>
+        <tr><td><code>excel-as-csv</code></td><td>error</td><td>Yes, by converting one sheet</td></tr>
         <tr><td><code>wrong-extension</code></td><td>error</td><td>Yes</td></tr>
         <tr><td><code>too-large</code></td><td>error</td><td>Images. PDFs with JPEG pictures inside, if the PDF part is switched on</td></tr>
         <tr><td><code>too-small</code></td><td>error</td><td>Images only</td></tr>
@@ -278,9 +282,9 @@ if (!diagnosis.ok &amp;&amp; diagnosis.canFix) {
         <tr><td><code>wrong-delimiter</code></td><td>error</td><td>Yes, unless the quotes are broken or the encoding cannot be read</td></tr>
         <tr><td><code>bad-quotes</code></td><td>error</td><td>No</td></tr>
         <tr><td><code>uneven-rows</code></td><td>error</td><td>No</td></tr>
-        <tr><td><code>missing-columns</code></td><td>error</td><td>No</td></tr>
+        <tr><td><code>missing-columns</code></td><td>error</td><td>When a heading in the file is matched to it</td></tr>
         <tr><td><code>no-rows</code></td><td>warning</td><td>No</td></tr>
-        <tr><td><code>not-checked</code></td><td>warning</td><td>No. The CSV is over 25 MB</td></tr>
+        <tr><td><code>not-checked</code></td><td>warning</td><td>No. The CSV is over 200 MB</td></tr>
       </tbody>
     </table>
     </div>
@@ -325,7 +329,7 @@ if (!diagnosis.ok &amp;&amp; diagnosis.canFix) {
       </tbody>
     </table>
     </div>
-    <p>The older <code>.xls</code> format, <code>.xlsb</code> and workbooks with a password are not converted. A hidden sheet can be chosen but is never the default.</p>
+    <p>Both <code>.xlsx</code> and the older <code>.xls</code> are read. Workbooks with a password, <code>.xlsb</code> and files from Excel 95 or earlier are not converted. A hidden sheet can be chosen but is never the default.</p>
   </section>
 
   <section aria-labelledby="style">

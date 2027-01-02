@@ -37,6 +37,10 @@ Nothing here stands in for an outside service. There are no accounts, no server 
 5. Press **Make a fixed copy**, compare it with your file on the mat, and download the copy. Your own file is not changed.
 6. Upload the copy to the site.
 
+You can choose several files at once. They are listed above the bench with their state, and "Download all that meet the rules" puts the good files and the fixed copies in one ZIP. Files that still break a rule are named and left out.
+
+![Four files above the bench: one meets the rules, two can be fixed and one needs the person, with a button to download all that meet the rules](docs/images/several.png)
+
 The page opens with an invented sample photo on the bench, so you can see what a result looks like. "Try a sample" has fourteen more. Your own file replaces the sample.
 
 ![The result for a photo: the problems, a choice between a white border and a crop, your file and the fixed copy, and a download button](docs/images/photo.png)
@@ -69,7 +73,7 @@ You can also send someone to the page with the rules filled in. Set them and cho
 | No panel appears in your form | The file meets the rules, or the rules have a mistake. Open the browser console: a mistake is written there |
 | "Unknown rule" or "Unknown file type" | A name in the rules is misspelt. The message names it |
 | The input was added after the page loaded | Call `Uploadwhy.attachAll()`, or `attach` for that input |
-| A HEIC photo is not converted | This browser cannot open HEIC. Use Safari |
+| A HEIC photo is not converted | This browser cannot open HEIC on this device. Use Safari, or Chrome on a device that can play HEVC video |
 | A large PDF gets advice but no fix | PDF shrinking is off until you add the second script, see [Shrinking PDFs](#shrinking-pdfs). Signed PDFs and PDFs without JPEG pictures are never shrunk |
 | A drawn sheet of paper in place of your picture | The browser cannot show that kind of picture, or your Content Security Policy blocks it. Allow `blob:` in `img-src` |
 | The CSV shows odd letters | The encoding was guessed wrongly. Choose another one in the panel until the words look right |
@@ -95,7 +99,7 @@ The only arrows that cross the edge of the browser point inwards, and they carry
 | The widget demo | A working form that shows the events | `widget.html`, `widget-demo.js` |
 | The panel | Shows the problems, the preview, the choices and the fixed copy, inside a shadow root | `src/panel.js`, `src/panel-css.js` |
 | Checks | Find the real type from the bytes, check the rules, and compare the file with them | `src/sniff.js`, `src/rules.js`, `src/diagnose.js`, `src/csv.js` |
-| Fixes | Make the fixed copy: redraw images, rewrite CSV, convert a workbook sheet, rename | `src/fix.js`, `src/xlsx.js` |
+| Fixes | Make the fixed copy: redraw images, rewrite CSV, convert a workbook sheet, rename | `src/fix.js`, `src/xlsx.js`, `src/xls.js`, `src/heic.js` |
 | The PDF part | Makes a scanned PDF smaller. Built into its own script with the pdf-lib library | `src/pdf.js`, built to `dist/uploadwhy-pdf.js` |
 | Built scripts | What a site copies. Committed, and checked against the source by the workflow | `dist/` |
 | Docs pages | An overview and a reference, plain HTML | `docs/` |
@@ -103,7 +107,7 @@ The only arrows that cross the edge of the browser point inwards, and they carry
 | Local server | Serves the folder on your own computer for `npm start` and the tests | `scripts/serve.mjs` |
 | Diagram and picture makers | Write the draw.io file, the diagrams and the pictures in this README | `scripts/diagrams.mjs`, `scripts/screenshots.mjs` |
 | Sample maker | Draws the invented sample files | `scripts/make-samples.mjs`, `scripts/bytes.mjs`, `samples/` |
-| Tests | Eight test files, one in Node alone and seven that drive Chrome | `test/` |
+| Tests | Twelve test files, one in Node alone and eleven that drive Chrome | `test/` |
 | Workflow | Builds, compares `dist` with the source, and runs the tests on each push | `.github/workflows/test.yml` |
 
 ### Main flows
@@ -198,13 +202,13 @@ To stop the server, press Ctrl+C in the terminal where it is running.
 | Image type the site does not accept | Converts to JPG, PNG or WebP |
 | HEIC photo sent as JPG | Converts it if the browser can open HEIC, otherwise explains how |
 | Image over or under the size limit | Changes quality first, then pixel size if the rules allow |
-| Wrong width or height | Resizes without stretching. You choose a white border or a crop if the shape differs |
+| Wrong width or height | Resizes without stretching. You choose a white border or a crop if the shape differs, and which part a crop keeps |
 | Photo that relies on a rotation note | Turns the picture itself |
 | CSV in UTF-16, Windows-1252 or another encoding | Saves as UTF-8. The encoding can be changed if the guess is wrong |
 | CSV with the wrong separator | Changes it, then compares every value with the original |
-| CSV with uneven rows, missing columns or broken quotes | Explains and gives line numbers. Not changed |
-| Excel workbook (`.xlsx`) where a CSV is wanted, also when it was renamed to `.csv` | Converts one sheet to CSV. You choose the sheet if there are several |
-| Older Excel workbook (`.xls`) where a CSV is wanted | Explains how to export it. Not converted |
+| CSV without a column the site asks for | Lists what is missing. If the file has it under another name, you match the two and the heading is renamed |
+| CSV with uneven rows or broken quotes | Explains and gives line numbers. Not changed |
+| Excel workbook (`.xlsx` or `.xls`) where a CSV is wanted, also when it was renamed to `.csv` | Converts one sheet to CSV. You choose the sheet if there are several |
 | PDF or Office file with a password | Explains. Never removes or guesses a password |
 | Empty, cut-off or damaged file | Explains. Not repaired |
 | Scanned PDF over the size limit | Saves the pictures inside it again at lower quality, if the site has added the PDF part. Text, links and form fields are not touched |
@@ -218,7 +222,7 @@ The page and the widget need a current browser. They have been checked in Chrome
 
 ## Add it to an upload form
 
-Copy [`dist/uploadwhy.js`](dist/uploadwhy.js) (about 59 KB, 23 KB gzipped, no dependencies) to your site:
+Copy [`dist/uploadwhy.js`](dist/uploadwhy.js) (about 75 KB, 29 KB gzipped, no dependencies) to your site:
 
 ```html
 <script src="/js/uploadwhy.js" defer></script>
@@ -266,7 +270,19 @@ Check the file on your server as well. Anything in a browser can be bypassed.
 | --- | --- | --- |
 | `replace` | `true` | Put the fixed file into the input. With `false` you only get the event |
 | `showWhenOk` | `false` | Show the panel for files that pass as well |
+| `wording` | none | Your own words for a problem, see [Your own words](#your-own-words) |
 | `pdfScript` | none | Address of `uploadwhy-pdf.js` on your site. Give it to let people shrink PDFs, see below |
+
+### Your own words
+
+You can replace any text about a problem, for example to point people to your help desk or to explain why you have a rule. Use the [problem code](#problem-codes) and the part: `title`, `detail`, `fix` or `advice`.
+
+```html
+<input type="file" data-uploadwhy='{"types":["jpg"],"maxKB":100}'
+  data-uploadwhy-wording='{"too-large":{"detail":"{name} is {size}. We can take {maxKB} KB."},"locked":{"advice":"{text} Or ask our help desk."}}'>
+```
+
+From code, pass `wording` as an option of `attach`. The marks `{name}`, `{size}`, `{minKB}` and `{maxKB}` are filled in, and `{text}` is the standard text. The words are shown as plain text, never as HTML. A misspelt code or mark is an error in the console. `fix` is used only where a fix is offered. Events carry the standard texts.
 
 ### Shrinking PDFs
 
@@ -343,6 +359,8 @@ if (!diagnosis.ok && diagnosis.canFix) {
 | `encoding` | `inspect`, `diagnose`, `fixFile` | Read the CSV in this encoding instead of guessing, for example `"windows-1251"`. Give the same value to `inspect` and `fixFile` |
 | `delimiter` | `inspect`, `diagnose`, `fixFile` | Read the CSV with this separator instead of guessing: `","`, `";"`, `"\t"` or `"\|"`. Give the same value to both |
 | `mode` | `fixFile` | When the picture has a different shape from the rules: `"pad"` (default) adds a white border, `"crop"` trims the edges |
+| `at` | `fixFile` | With `"crop"`, which part to keep: 0 is the left or the top, 0.5 (default) the middle, 1 the right or the bottom |
+| `columns` | `inspect`, `fixFile` | Headings that mean the same as a missing column, as `{ "email": "E-mail address" }`: the name the site wants, then the heading in the file. Give the same value to both |
 | `sheet` | `fixFile` | Name of the workbook sheet to convert to CSV. Without it, the first sheet that is not hidden |
 | `pdfScript` | `inspect`, `fixFile` | Address of `uploadwhy-pdf.js`. Give the same value to both. Without it a PDF is not offered a fix, unless the script is already on the page |
 
@@ -380,6 +398,7 @@ For a CSV, `info.csv` has:
 | `preview` | The first six rows, including the headings |
 | `fragile` | Values a spreadsheet may change: `leadingZeros`, `longNumbers`, `dates` and `shortened`, each with `count`, `example` and `line` |
 | `uneven` | Only when rows are uneven: up to 50 entries with `line` and `cells` |
+| `missing` | Only when columns are missing: their names |
 
 ### The fixed copy
 
@@ -403,8 +422,8 @@ For a CSV, `info.csv` has:
 | `damaged` | error | No. The end is missing or the image cannot be opened |
 | `locked` | error | No. A password or encryption |
 | `unknown-type` | error | No |
-| `type-not-allowed` | error | Images the browser can open, if JPG, PNG or WebP is allowed. An `.xlsx` workbook, if CSV is allowed |
-| `excel-as-csv` | error | Yes for `.xlsx`, by converting one sheet. No for the older `.xls` |
+| `type-not-allowed` | error | Images the browser can open, if JPG, PNG or WebP is allowed. An Excel workbook, if CSV is allowed |
+| `excel-as-csv` | error | Yes, by converting one sheet |
 | `wrong-extension` | error | Yes |
 | `too-large` | error | Images. PDFs with JPEG pictures inside, if the PDF part is switched on |
 | `too-small` | error | Images only |
@@ -417,9 +436,9 @@ For a CSV, `info.csv` has:
 | `wrong-delimiter` | error | Yes, unless the quotes are broken or the encoding cannot be read |
 | `bad-quotes` | error | No |
 | `uneven-rows` | error | No |
-| `missing-columns` | error | No |
+| `missing-columns` | error | When a heading in the file is matched to it |
 | `no-rows` | warning | No |
-| `not-checked` | warning | No. The CSV is over 25 MB |
+| `not-checked` | warning | No. The CSV is over 200 MB |
 
 When a file is empty, damaged, locked or unknown, nothing in it is offered a fix.
 
@@ -427,14 +446,14 @@ When a file is empty, damaged, locked or unknown, nothing in it is offered a fix
 
 - Encoding detection is a guess unless the file has a byte order mark or is valid UTF-8. Look at the preview before you use the copy.
 - Phones limit how large a picture the browser can save. A bigger one is made smaller in pixels, and the result says so.
-- HEIC conversion depends on the browser. Safari can open HEIC. Chrome and Firefox usually cannot. No decoder is bundled: the common one, libheif, is LGPL and adds more than a megabyte.
+- HEIC conversion depends on the browser and the device. Safari opens HEIC itself. Elsewhere uploadwhy reads the file and hands the picture to the browser's own HEVC video decoder, which Chrome and Edge have on many computers and phones. Where there is none, the page says what to do. No decoder is bundled: the common one, libheif, is LGPL and adds more than a megabyte. Depth maps, bursts and edits that are stored beside the photo are ignored.
 - Saving an image again loses a little quality, except for PNG. It also drops hidden details such as date and location, and only the first frame of an animation is kept.
 - A very narrow size range with a fixed pixel size, such as 95 to 100 KB at exactly 600 × 400, may not be reachable. The page says so and does not pad the file.
 - "Cut off" is judged from the end markers of the format. Damage in the middle of a PDF or Office file is not found.
 - A PDF counts as locked if it is encrypted at all, even when it opens without a password.
 - Shrinking a PDF only helps when its weight is in JPEG pictures, as in a scan or a photo of a document. Pages are not removed and fonts are not touched. Print colour settings attached to a picture are dropped when it is saved again. Always open the copy and read it before you send it.
-- A workbook becomes a CSV of what is stored, not of what Excel shows. Text is copied exactly. Dates become `2025-01-31`, times `13:05:00`. Numbers lose currency signs, percent signs and thousands separators, so 12.5% is written `0.125`. A formula becomes its last calculated value. One sheet is converted at a time. The older `.xls` format, password-protected workbooks and `.xlsb` are not read.
-- The rows of a CSV over 25 MB are not checked. Files are read into memory, so very large ones can be slow on a phone.
+- A workbook becomes a CSV of what is stored, not of what Excel shows. Text is copied exactly. Dates become `2025-01-31`, times `13:05:00`. Numbers lose currency signs, percent signs and thousands separators, so 12.5% is written `0.125`. A formula becomes its last calculated value. One sheet is converted at a time. Password-protected workbooks, `.xlsb` and `.xls` files from Excel 95 or earlier are not read.
+- A CSV over 25 MB is checked but not changed. Over 200 MB the rows are not checked. Files are read into memory, so very large ones can be slow on a phone.
 - A site can have rules it does not publish. A file that passes here can still be refused.
 - The interface is in English only.
 
@@ -448,7 +467,7 @@ npm run build   # writes dist/uploadwhy.js and dist/uploadwhy-pdf.js
 npm test        # every test
 ```
 
-`npm test` runs eight files, three at a time. To run one of them:
+`npm test` runs twelve files, three at a time. To run one of them:
 
 ```bash
 node --test test/core.test.mjs     # detection, rules and CSV, no browser
@@ -458,6 +477,10 @@ node --test test/widget.test.mjs   # the widget, in Chrome
 node --test test/xlsx.test.mjs     # Excel workbook to CSV, in Chrome
 node --test test/pdf.test.mjs      # shrinking PDFs, in Chrome
 node --test test/gaps.test.mjs     # odd files, slow fixes, form resets and read errors, in Chrome
+node --test test/choices.test.mjs  # crop position and column matching, in Chrome
+node --test test/heic.test.mjs     # HEIC photos, in Chrome
+node --test test/xls.test.mjs      # older Excel workbooks, in Chrome
+node --test test/batch.test.mjs    # several files at once, in Chrome
 node --test test/look.test.mjs     # the bench, light and dark, contrast, titles and descriptions, in Chrome
 ```
 
@@ -477,6 +500,9 @@ The diagrams are drawn by `scripts/diagrams.mjs`, which writes the draw.io file 
 | `src/csv.js` | Reads and writes CSV |
 | `src/fix.js` | Makes the fixed copy |
 | `src/xlsx.js` | Reads a sheet of an Excel workbook |
+| `src/wording.js` | A site's own words for a problem |
+| `src/xls.js` | Reads a sheet of an older Excel workbook |
+| `src/heic.js` | Opens HEIC photos with the video decoder of the browser |
 | `src/pdf.js` | Makes a PDF smaller. Built into its own script |
 | `src/panel.js`, `src/panel-css.js` | The panel that shows the result |
 | `src/index.js` | The widget and the public functions |
@@ -500,12 +526,12 @@ These choices were made while adding workbook conversion and PDF shrinking. Each
 3. **Pictures in a PDF never go below half their pixel size.** If that is not enough, the tool says so and does not make a copy that may be hard to read.
 4. **A signed PDF is never shrunk**, because any change breaks the signature.
 5. **A workbook can be converted only when the rules allow CSV.** Dates are written as year-month-day, numbers as stored and without their display format, formulas as their last value. Empty rows are left out and counted. A hidden sheet can be chosen but is never the default.
-6. **The older `.xls` format is not converted.** It would need a second reader for a format that is hard to read safely.
+6. **The older `.xls` format is read by code in this repo**, for Excel 97 and later. It was tested with workbooks written by another program. Older files and files it cannot follow are refused, not guessed.
 
 Not added, and why:
 
-- **HEIC conversion in every browser.** The decoder that would be bundled, libheif, is LGPL. Whether that fits this MIT project is the owner's call.
-- **Other languages.** The wording needs a native speaker to check it.
+- **HEIC conversion where the device has no HEVC decoder.** The decoder that would be bundled, libheif, is LGPL. Whether that fits this MIT project is the owner's call.
+- **Other languages.** The wording needs a native speaker to check it. A site can already replace the text about each problem, see [Your own words](#your-own-words), but not the buttons and headings of the panel.
 - **Ready-made rules for well-known forms.** Each set of rules has to be confirmed against the official page of that form first.
 
 ## Contributing

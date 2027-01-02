@@ -43,6 +43,15 @@ await Promise.all([['passport.jpg', 'photo.png'], ['contacts-workbook.xlsx', 'wo
   await page.close();
 }));
 
+// Several files at once.
+const many = await open(1240, 1000);
+await many.selectOption('#preset', 'picture');
+await many.setInputFiles('#file', ['holiday.jpg', 'passport.jpg', 'iphone-photo.jpg', 'cut-off.jpg'].map((n) => fileURLToPath(new URL(`../samples/${n}`, import.meta.url))));
+await many.getByText('1 problem, needs you').waitFor();
+await many.locator('#fix').waitFor();
+await many.locator('#tray').screenshot({ path: path('images/several.png') });
+await many.close();
+
 // The picture shown when someone shares a link: the heading and the bench, 1200 by 630.
 const page = await open(1200, 630);
 await page.evaluate(() => {

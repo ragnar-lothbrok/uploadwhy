@@ -1,7 +1,8 @@
 import { sizeText } from './diagnose.js';
 import { TYPES } from './sniff.js';
 import { ENCODINGS, DELIMITERS } from './csv.js';
-import { FixError, fixFile, inspect, needsReshape } from './fix.js';
+import { FixError, fixFile, inspect, needsReshape, planImage } from './fix.js';
+import { checkWording, inWords } from './wording.js';
 import css from './panel-css.js';
 
 function h(tag, props = {}, ...kids) {
@@ -31,7 +32,7 @@ const SHEETS = ['csv', 'xlsx', 'xls', 'txt'];
 
 /** One panel shows one file: what is wrong, the fix, and the result. */
 export class Panel {
-  constructor(host, { rules = {}, useLabel = null, onfixed = null, onchecked = null, onfailed = null, pdfScript = null } = {}) {
+  constructor(host, { rules = {}, useLabel = null, onfixed = null, onchecked = null, onfailed = null, pdfScript = null, wording = {} } = {}) {
     this.host = host;
     this.rules = rules;
     this.useLabel = useLabel;
@@ -39,6 +40,7 @@ export class Panel {
     this.onchecked = onchecked;
     this.onfailed = onfailed;
     this.pdfScript = pdfScript;
+    this.wording = checkWording(wording || {});
     this.urls = new Map();
     this.turn = 0;
     this.job = 0;
@@ -58,6 +60,10 @@ export class Panel {
     this.live.textContent = '';
   }
 
+  words(d) {
+    return d.problems.map((p) => inWords(p, d, this.wording));
+  }
+
   freeUrls() {
     this.urls.forEach((u) => URL.revokeObjectURL(u));
     this.urls.clear();
@@ -67,7 +73,7 @@ export class Panel {
   part(file, info, label) {
     const sheet = () => h('span', { className: `sheet${SHEETS.includes(info.type) ? ' rows' : ''}` }, !info.size ? 'Empty' : info.type === 'unknown' ? '?' : info.type.toUpperCase());
     const look = TYPES[info.type].image
-      ? h('img', { loading: 'lazy', src: this.url(file), alt: `${label}: ${file.name}`, onerror: (e) => e.target.replaceWith(sheet()) })
+      ? h('span', { className: 'photo' }, h('img', { loading: 'lazy', src: this.url(file), alt: `${label}: ${file.name}`, onerror: (e) => e.target.parentNode.replaceWith(sheet()) }))
       : sheet();
     return h('figure', {}, look,
       h('figcaption', {}, h('b', {}, label), ` ${sizeText(info.size)}${info.width ? `, ${info.width} × ${info.height}` : ''}`));
@@ -95,7 +101,8 @@ export class Panel {
   /** The bench: the file with a numbered tag for each problem, and the fixed copy beside it. */
   bench(r) {
     this.freeUrls();
-    const { info, problems, canFix } = this.d;
+    const { info, canFix } = this.d;
+    const problems = this.words(this.d);
     const kind = (p) => (p.fix ? '' : p.level === 'warning' ? ' know' : ' hand');
     const left = new Set(r?.diagnosis.problems.map((p) => p.code));
     const mine = this.part(this.file, info, 'Your file');
@@ -112,10 +119,28 @@ export class Panel {
     return h('div', { className: 'mat' }, this.gauge(r?.diagnosis.info), h('div', { className: `places${beside ? ' two' : ''}` }, mine, beside));
   }
 
+  /** Shows on the picture which part a crop keeps. */
+  setFrame() {
+    this.mat.querySelector('.frame')?.remove();
+    const img = this.mat.querySelector('figure:not(.arrive) .photo');
+    if (!img || this.options.mode !== 'crop' || !this.cropPlan()) return;
+    const p = this.cropPlan();
+    const frame = h('i', { className: 'frame' });
+    const part = (v, all) => `${(v / all) * 100}%`;
+    Object.assign(frame.style, { left: part(-p.dx, p.dw), top: part(-p.dy, p.dh), width: part(p.width, p.dw), height: part(p.height, p.dh) });
+    img.append(frame);
+  }
+
+  cropPlan() {
+    const { info, rules } = this.d;
+    return planImage(info.width, info.height, rules.image, 'crop', 1, this.options.at);
+  }
+
   setBench(r) {
     const mat = this.bench(r);
     this.mat.replaceWith(mat);
     this.mat = mat;
+    this.setFrame();
   }
 
   url(file) {
@@ -124,14 +149,15 @@ export class Panel {
     return this.urls.get(file);
   }
 
-  async check(file) {
+  /** choices: what a person chose for this file before, when it is shown again. */
+  async check(file, choices = {}) {
     this.clear();
     const turn = this.turn;
     this.file = file;
-    this.options = { mode: 'pad' };
+    this.options = { mode: 'pad', at: 0.5, columns: {}, ...choices };
     this.box.append(h('p', { className: 'busy' }, `Checking ${file.name}…`));
     try {
-      const d = await inspect(file, this.rules, { pdfScript: this.pdfScript });
+      const d = await inspect(file, this.rules, { ...this.options, pdfScript: this.pdfScript });
       if (turn !== this.turn) return null;
       this.d = d;
       this.render();
@@ -170,7 +196,8 @@ export class Panel {
 
   render() {
     const { d } = this;
-    const { info, problems } = d;
+    const { info } = d;
+    const problems = this.words(d);
     const errors = problems.filter((p) => p.level === 'error');
     const fixes = problems.filter((p) => p.fix);
     const stuck = errors.filter((p) => !p.fix);
@@ -200,6 +227,7 @@ export class Panel {
     ];
     if (fixes.length) box.push(h('button', { className: 'main', id: 'fix', type: 'button', onclick: () => this.fix() }, 'Make a fixed copy'));
     this.box.replaceChildren(...box.filter(Boolean));
+    this.setFrame();
   }
 
   /** A new choice makes the old answer wrong, including one that is still being worked out. */
@@ -208,6 +236,8 @@ export class Panel {
     this.job++;
     if (this.result.childElementCount) this.setBench();
     this.result.replaceChildren();
+    if (this.slider) this.slider.hidden = this.options.mode !== 'crop';
+    this.setFrame();
     this.ready();
   }
 
@@ -234,7 +264,36 @@ export class Panel {
       h('span', {}, h('b', {}, label), ` ${hint}`));
     return h('fieldset', {}, h('legend', {}, 'The picture is a different shape from the one the site wants'),
       radio('pad', 'Keep all of it', 'and add a white border'),
-      radio('crop', 'Fill the frame', 'and trim the edges equally'));
+      radio('crop', 'Fill the frame', 'and trim the edges'),
+      this.cropSlider());
+  }
+
+  cropSlider() {
+    const p = this.cropPlan();
+    const wide = p.dw - p.width >= p.dh - p.height;
+    const move = h('input', { id: 'crop-at', type: 'range', min: 0, max: 100, step: 1, value: Math.round(this.options.at * 100),
+      oninput: (e) => { this.options.at = e.target.value / 100; this.setFrame(); },
+      onchange: (e) => this.choose({ at: e.target.value / 100 }) });
+    this.slider = h('label', { className: 'slide', htmlFor: 'crop-at', hidden: this.options.mode !== 'crop' }, `Part to keep, from ${wide ? 'left to right' : 'top to bottom'}`, move);
+    return this.slider;
+  }
+
+  /** Lets the person say which heading in the file is the one the site asks for. */
+  columnChoice() {
+    const { missing, header } = this.d.info.csv;
+    const spare = header.filter((x) => x && !this.d.rules.csv.columns.includes(x));
+    if (!missing?.length || !spare.length || this.d.problems.some((p) => ['bad-quotes', 'encoding-unreadable'].includes(p.code))) return null;
+    const { columns } = this.options;
+    const taken = (x, name) => Object.entries(columns).some(([to, from]) => to !== name && from === x);
+    return h('fieldset', { className: 'match' }, h('legend', {}, 'Match the missing columns'),
+      h('p', {}, 'If the file has the column under another name, choose it here. Only the heading is renamed.'),
+      h('div', { className: 'fields' }, missing.map((name, i) => h('label', { className: 'field', htmlFor: `column-${i}` }, `The site wants "${name}"`,
+        h('select', { id: `column-${i}`, onchange: (e) => {
+          const next = { ...columns };
+          if (e.target.value) next[name] = e.target.value; else delete next[name];
+          this.recheck({ columns: next }, `column-${i}`);
+        } }, h('option', { value: '', selected: !columns[name] }, 'Not in this file'),
+        spare.filter((x) => !taken(x, name)).map((x) => h('option', { value: x, selected: columns[name] === x }, x)))))));
   }
 
   csvPart() {
@@ -251,6 +310,7 @@ export class Panel {
         pick('encoding', 'Encoding', c.encoding, Object.entries(ENCODINGS), 'encoding'),
         pick('delimiter', 'Separator', c.delimiter || '', [...(c.delimiter ? [] : [['', 'none found']]), ...Object.entries(DELIMITERS)], 'delimiter')),
       csvTable(c.preview),
+      this.columnChoice(),
       h('p', { className: 'meta' }, `${c.rowCount.toLocaleString('en')} rows under the headings`),
       fragile.length ? h('div', { className: 'note' },
         h('p', {}, h('b', {}, 'Take care if you open this in a spreadsheet. '), 'This tool keeps these values as they are, but Excel and similar apps may change them when you open and save the file:'),
@@ -276,7 +336,7 @@ export class Panel {
   }
 
   showResult(r, quiet) {
-    const left = r.diagnosis.problems.filter((p) => p.level === 'error');
+    const left = this.words(r.diagnosis).filter((p) => p.level === 'error');
     this.setBench(r);
     const href = this.url(r.file);
     const heading = h('h3', { tabIndex: -1, className: left.length ? 'bad' : 'good' }, left.length ? 'Fixed what could be fixed' : 'The fixed copy meets the rules');

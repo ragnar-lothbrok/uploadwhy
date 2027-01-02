@@ -43,7 +43,7 @@
 <text x="652" y="412" font-size="13" text-anchor="start" fill="#12221e">animated</text>
 <text x="652" y="430" font-size="13" text-anchor="start" fill="#12221e">csv</text>
 <text x="652" y="448" font-size="13" text-anchor="start" fill="#12221e">sheets</text>
-<rect x="920" y="220" width="190" height="200" rx="8" fill="#e9eed9" stroke="#55702a" stroke-width="1.5"/>
+<rect x="920" y="220" width="190" height="218" rx="8" fill="#e9eed9" stroke="#55702a" stroke-width="1.5"/>
 <text x="1015" y="240" font-size="13" font-weight="700" text-anchor="middle" fill="#12221e">CsvInfo</text>
 <line x1="920" y1="249" x2="1110" y2="249" stroke="#55702a"/>
 <text x="932" y="266" font-size="13" text-anchor="start" fill="#12221e">encoding</text>
@@ -55,6 +55,7 @@
 <text x="932" y="374" font-size="13" text-anchor="start" fill="#12221e">preview</text>
 <text x="932" y="392" font-size="13" text-anchor="start" fill="#12221e">fragile</text>
 <text x="932" y="410" font-size="13" text-anchor="start" fill="#12221e">uneven</text>
+<text x="932" y="428" font-size="13" text-anchor="start" fill="#12221e">missing</text>
 <rect x="920" y="450" width="190" height="74" rx="8" fill="#e9eed9" stroke="#55702a" stroke-width="1.5"/>
 <text x="1015" y="470" font-size="13" font-weight="700" text-anchor="middle" fill="#12221e">SheetInfo</text>
 <line x1="920" y1="479" x2="1110" y2="479" stroke="#55702a"/>
@@ -84,7 +85,7 @@
 <polyline points="210,125.60000000000001 330,125.7" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
 <polyline points="520,118.4 640,118.4" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
 <polyline points="520,169.5 580,169.5 580,305.4 640,305.4" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
-<polyline points="830,327.2 920,327" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
+<polyline points="830,327.2 920,336.63" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
 <polyline points="830,436.20000000000005 875,436.2 875,487 920,487" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
 <polyline points="425,206 425,500" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>
 <polyline points="520,551.2 640,551.8" fill="none" stroke="#3c4d47" stroke-width="1.5" marker-end="url(#tip)"/>

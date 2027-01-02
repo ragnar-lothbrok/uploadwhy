@@ -39,7 +39,7 @@
 <text x="1035" y="172" font-size="13" text-anchor="middle" fill="#12221e">diagnose, csv</text>
 <rect x="935" y="240" width="200" height="80" rx="8" fill="#e9eed9" stroke="#55702a" stroke-width="1.5"/>
 <text x="1035" y="276.5" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">Fixes</text>
-<text x="1035" y="293.5" font-size="13" text-anchor="middle" fill="#12221e">fix, xlsx</text>
+<text x="1035" y="293.5" font-size="13" text-anchor="middle" fill="#12221e">fix, xlsx, xls, heic</text>
 <rect x="935" y="380" width="200" height="55" rx="8" fill="#e9eed9" stroke="#55702a" stroke-width="1.5"/>
 <text x="1035" y="404" font-size="14" font-weight="700" text-anchor="middle" fill="#12221e">The PDF part, optional</text>
 <text x="1035" y="421" font-size="13" text-anchor="middle" fill="#12221e">pdf-lib, its own script</text>

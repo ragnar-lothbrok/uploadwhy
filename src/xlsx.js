@@ -1,4 +1,6 @@
 // Reads one sheet of an Excel workbook (.xlsx) and returns its cells as text. Browser only.
+// The older .xls format is in xls.js.
+import { openXls, readXlsSheet } from './xls.js';
 
 export class XlsxError extends Error {}
 
@@ -59,6 +61,7 @@ const textOf = (node) => all(node, 't').filter((t) => !t.closest('rPh')).map((t)
 
 /** Lists the sheets of a workbook. */
 export async function openWorkbook(bytes) {
+  if (bytes[0] === 0xd0) return openXls(bytes);
   const entries = zipEntries(bytes);
   const book = await readXml(bytes, entries, 'xl/workbook.xml');
   const rels = await readXml(bytes, entries, 'xl/_rels/workbook.xml.rels');
@@ -78,7 +81,7 @@ export async function openWorkbook(bytes) {
   return { bytes, entries, sheets, date1904 };
 }
 
-const BUILT_IN = { 14: 'm/d/yy', 15: 'd-mmm-yy', 16: 'd-mmm', 17: 'mmm-yy', 18: 'h:mm', 19: 'h:mm:ss', 20: 'h:mm', 21: 'h:mm:ss', 22: 'm/d/yy h:mm', 45: 'mm:ss', 46: 'h:mm:ss', 47: 'mm:ss' };
+export const BUILT_IN = { 14: 'm/d/yy', 15: 'd-mmm-yy', 16: 'd-mmm', 17: 'mmm-yy', 18: 'h:mm', 19: 'h:mm:ss', 20: 'h:mm', 21: 'h:mm:ss', 22: 'm/d/yy h:mm', 45: 'mm:ss', 46: 'h:mm:ss', 47: 'mm:ss' };
 for (const id of [27, 28, 29, 30, 31, 34, 36, 50, 51, 52, 53, 54, 55, 56, 57, 58]) BUILT_IN[id] = 'yyyy/m/d';
 for (const id of [32, 33, 35]) BUILT_IN[id] = 'h:mm:ss';
 
@@ -132,6 +135,7 @@ export async function readSheet(book, wanted) {
   const visible = book.sheets.find((s) => !s.hidden) || book.sheets[0];
   const sheet = wanted === undefined || wanted === null || wanted === '' ? visible : book.sheets.find((s) => s.name === wanted);
   if (!sheet) throw new XlsxError(`There is no sheet called "${wanted}" in this workbook.`);
+  if (book.old) return readXlsSheet(book, sheet);
   const { bytes, entries } = book;
   const doc = await readXml(bytes, entries, sheet.path);
   if (!doc) throw new XlsxError('The sheet could not be read. The workbook may be damaged.');

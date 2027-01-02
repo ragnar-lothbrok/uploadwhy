@@ -1,5 +1,6 @@
 import { Panel } from './panel.js';
 import { normalizeRules } from './rules.js';
+import { checkWording } from './wording.js';
 
 export { diagnose } from './diagnose.js';
 export { fixFile, inspect } from './fix.js';
@@ -15,13 +16,15 @@ const attached = new WeakMap();
  *   uploadwhy:fixed    detail { file, original, changes, diagnosis }
  * options.replace (default true): also put the fixed file into the input and fire "change".
  * options.showWhenOk (default false): show the panel for good files too.
+ * options.wording: the site's own words for a problem, as { 'too-large': { advice: 'Ask our help desk.' } }.
  * options.pdfScript: address of uploadwhy-pdf.js. Give it to let people shrink PDFs. Nothing is loaded without it.
  */
-export function attach(input, rulesInput, { replace = true, showWhenOk = false, pdfScript = null } = {}) {
+export function attach(input, rulesInput, { replace = true, showWhenOk = false, pdfScript = null, wording = {} } = {}) {
   if (!(input instanceof HTMLInputElement) || input.type !== 'file') throw new Error('Uploadwhy.attach needs an <input type="file">.');
   attached.get(input)?.detach();
   const rules = rulesInput || {};
   normalizeRules(rules); // Fail early, with a clear message, if the rules are wrong.
+  checkWording(wording || {});
   const area = document.createElement('div');
   area.className = 'uploadwhy';
   input.after(area);
@@ -49,6 +52,7 @@ export function attach(input, rulesInput, { replace = true, showWhenOk = false, 
       const panel = new Panel(host, {
         rules,
         pdfScript,
+        wording,
         useLabel: 'Use the fixed copy',
         onfailed: (e) => { failed = e; },
         onfixed: (r) => {
@@ -100,9 +104,12 @@ export function attachAll(root = document) {
   for (const input of root.querySelectorAll('input[type=file][data-uploadwhy]')) {
     if (attached.has(input)) continue;
     try {
-      attach(input, JSON.parse(input.dataset.uploadwhy || '{}'), { pdfScript: input.dataset.uploadwhyPdf || null });
+      attach(input, JSON.parse(input.dataset.uploadwhy || '{}'), {
+        pdfScript: input.dataset.uploadwhyPdf || null,
+        wording: JSON.parse(input.dataset.uploadwhyWording || '{}'),
+      });
     } catch (e) {
-      console.error(`uploadwhy: this file input is not being checked, because its data-uploadwhy rules have a mistake. ${e.message}`, input);
+      console.error(`uploadwhy: this file input is not being checked, because its data-uploadwhy rules or wording have a mistake. ${e.message}`, input);
     }
   }
 }

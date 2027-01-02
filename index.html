@@ -104,8 +104,8 @@
 
       <section class="step" aria-labelledby="file-title">
         <h2 id="file-title">Your file</h2>
-        <label class="drop" id="drop" for="file"><span class="drop-main">Choose a file</span><span class="drop-hint">or drop it here</span>
-          <input id="file" type="file"></label>
+        <label class="drop" id="drop" for="file"><span class="drop-main">Choose files</span><span class="drop-hint">or drop them here</span>
+          <input id="file" type="file" multiple></label>
         <details id="samples-box">
           <summary>No file to hand? Try a sample</summary>
           <ul id="samples"></ul>
@@ -116,6 +116,12 @@
     <section class="on-bench" id="bench" data-state="bare" aria-label="The bench">
       <p class="sample-note">This is a sample. Choose your own file to replace it.</p>
       <p class="bare"><b>The bench is empty</b><span>Choose a file to see what is wrong with it.</span></p>
+      <div id="tray" hidden>
+        <p id="tray-title"></p>
+        <ul id="tray-files" aria-labelledby="tray-title"></ul>
+        <p><button type="button" class="plain" id="all">Download all that meet the rules (ZIP)</button></p>
+        <p id="all-told" role="status"></p>
+      </div>
       <div id="panel" hidden></div>
       <noscript><p>This tool runs in your browser, so it needs JavaScript. Without it you can still read below what it does.</p></noscript>
     </section>
@@ -127,7 +133,7 @@
       <ol>
         <li>Find the rules of the form that refused your file. They are often next to its upload button: the file type, the largest size in KB or MB, and for a photo the width and height in pixels.</li>
         <li>Enter those rules here, or start from a ready set such as a passport style photo.</li>
-        <li>Choose your file. Each problem gets a numbered tag with an explanation.</li>
+        <li>Choose your file, or several at once. Each problem gets a numbered tag with an explanation.</li>
         <li>Press "Make a fixed copy", compare it with your file, download it and upload it to the site.</li>
       </ol>
     </section>
@@ -143,7 +149,7 @@
       <ul>
         <li>It corrects file names, converts and resizes photos, changes the encoding and separator of CSV files, turns one sheet of an Excel workbook into a CSV, and makes scanned PDFs smaller.</li>
         <li>It does not repair damaged files, remove or guess passwords, or shrink PDFs that are signed or have no scanned pages. It tells you what to do instead.</li>
-        <li>HEIC photos can be converted only in browsers that can open them, such as Safari.</li>
+        <li>HEIC photos can be converted in Safari, and in Chrome and Edge on computers and phones that can play HEVC video. Elsewhere the page says what to do.</li>
         <li>A site may have checks it does not tell you about, so a file that passes here can still be refused.</li>
       </ul>
     </section>

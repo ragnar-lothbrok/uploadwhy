@@ -98,3 +98,40 @@ test('results have the shape the README describes', async () => {
   });
   await page.close();
 });
+
+test('a site can use its own words, as plain text, and a misspelt code is an error', async () => {
+  const page = await open('widget.html');
+  const r = await page.evaluate(async (bytes) => {
+    const make = (wording) => {
+      const input = Object.assign(document.createElement('input'), { type: 'file' });
+      input.dataset.uploadwhy = '{"types":["jpg"],"maxKB":1}';
+      input.dataset.uploadwhyWording = wording;
+      document.querySelector('main').append(input);
+      return input;
+    };
+    const input = make('{"too-large":{"title":"<b>Too big</b>","detail":"{name} is {size}, we take {maxKB} KB.","fix":"Squeeze. {text}"},"rotation":{"advice":"never shown"}}');
+    const wrong = make('{"to-large":{"title":"x"}}');
+    Uploadwhy.attachAll();
+    const dt = new DataTransfer();
+    dt.items.add(new File([new Uint8Array(bytes)], 'me.jpg'));
+    input.files = dt.files;
+    const told = new Promise((r) => input.addEventListener('uploadwhy:checked', (e) => r(e.detail.diagnosis.problems[0].title), { once: true }));
+    input.dispatchEvent(new Event('change'));
+    const event = await told;
+    const root = input.nextSibling.firstChild.shadowRoot;
+    const errors = [];
+    for (const w of [{ 'too-large': { titel: 'x' } }, { 'too-large': { title: '{nmae}' } }, { 'too-large': 'x' }]) {
+      try { Uploadwhy.attach(wrong, {}, { wording: w }); errors.push('none'); } catch (e) { errors.push(e.message); }
+    }
+    return { event, tag: root.querySelector('.tab').textContent, item: root.querySelector('.problems li > div').innerText.split('\n').filter(Boolean), errors };
+  }, [...buffer('passport.jpg')]);
+  assert.equal(r.event, 'The file is too large');
+  assert.equal(r.tag, '1<b>Too big</b>');
+  assert.deepEqual(r.item, ['<b>Too big</b>', 'me.jpg is 15 KB, we take 1 KB.', 'Fix: Squeeze. Compress it, and make it smaller only if needed']);
+  assert.match(r.errors[0], /Unknown part "titel"/);
+  assert.match(r.errors[1], /Unknown mark "nmae"/);
+  assert.match(r.errors[2], /must be an object/);
+  assert.equal(page.problems.length, 1);
+  assert.match(page.problems[0], /Unknown problem code "to-large"/);
+  await page.close();
+});
